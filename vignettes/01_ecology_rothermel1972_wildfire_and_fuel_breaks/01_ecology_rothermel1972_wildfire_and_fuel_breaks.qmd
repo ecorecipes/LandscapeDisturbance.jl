@@ -330,7 +330,7 @@ png_figure(plt_da)
   chaparral, and timber-litter spread rates and Byram fireline intensities across all 13
   standard fuel models.
 - **Monotone fuel-treatment dominance**: `simulate_fire_arrival` computes exact
-  anisotropic Lawvere arrival-time quasimetrics where both `apply_fuel_break` and
+  anisotropic minimum-travel-time arrival surfaces where both `apply_fuel_break` and
   proportional `apply_prescribed_burn` provably reduce or preserve fire extent and
   intensity.
 - **Cross-package interoperability**: burn severity flows seamlessly into

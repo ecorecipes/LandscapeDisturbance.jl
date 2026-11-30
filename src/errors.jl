@@ -1,4 +1,4 @@
-# Typed exception hierarchy (ADR 0013): domain errors raise concrete subtypes of
+# Typed exception hierarchy: domain errors raise concrete subtypes of
 # `DisturbanceError`; invalid arguments raise `ArgumentError`; never call bare `error(...)`.
 
 """

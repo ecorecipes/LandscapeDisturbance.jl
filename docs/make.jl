@@ -22,8 +22,7 @@ function tutorial_pages()
     end
 end
 
-reference = Any["Categorical Blueprint" => "categorical.md",
-                "API Reference" => ["Wildfire physics, MTT spread and Weibull regimes" => "api/wildfire.md",
+reference = Any["API Reference" => ["Wildfire physics, MTT spread and Weibull regimes" => "api/wildfire.md",
                                     "Catchment hydrology, terrain routing and runoff" => "api/hydrology.md",
                                     "Land-use change (LUCC) and disturbance recovery" => "api/lucc.md",
                                     "Ecosystem interfaces, extensions and exceptions" => "api/extensions.md"]]

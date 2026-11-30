@@ -32,10 +32,6 @@ land-use / land-cover change (LUCC) with ecological recovery metrics in Julia 1.
   **Verburg et al. (2002)** CLUE-S demand-constrained spatial allocation
   ([`simulate_clues_lucc`](@ref)), and ecological resistance / recovery time / recovery
   debt ([`disturbance_recovery_metrics`](@ref)).
-- **Lean, framework-free core (ADR 0009)**: zero dependency on external category-theory
-  libraries and zero export of reserved categorical or regret identifiers; see the
-  [Categorical Blueprint](categorical.md) for the exact algebraic laws verified in the
-  test suite.
 - **Ecosystem weak-dependency extensions**:
   - `LandscapeConnectivity`: [`hydrology_to_river_network`](@ref) and
     [`post_fire_resistance`](@ref).

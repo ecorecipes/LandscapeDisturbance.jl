@@ -39,8 +39,6 @@ Provides:
   [`DisturbanceManagementProblem`](@ref) implementing `EcologicalInterfaces`, plus optional
   extensions for `LandscapeConnectivity`, `ConservationPlanning`, `DecisionAnalysis`, and
   `ResilienceCore`.
-
-Lean, pure-Julia core with zero external category-theory framework dependencies (ADR 0009).
 """
 module LandscapeDisturbance
 
@@ -59,7 +57,7 @@ using SpecialFunctions: SpecialFunctions
 using Statistics: mean
 using Tables: Tables
 
-# Exceptions (ADR 0013)
+# Exceptions
 export DisturbanceError, FuelModelError, HydrologyError, LUCCError,
        MissingDisturbanceExtensionError
 

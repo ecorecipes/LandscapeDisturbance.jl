@@ -24,7 +24,7 @@ disturbance_decision_problem
 disturbance_coarsening_bound
 ```
 
-## Typed Exception Hierarchy (ADR 0013)
+## Typed Exception Hierarchy
 
 ```@docs
 DisturbanceError
