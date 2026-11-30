@@ -1,0 +1,6 @@
+.quarto/
+Manifest.toml
+Manifest-v*.toml
+
+/.quarto/
+**/*.quarto_ipynb
