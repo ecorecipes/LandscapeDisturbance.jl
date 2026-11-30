@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity · LandscapeDisturbance.jl</title><meta name="title" content="Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity · LandscapeDisturbance.jl"/><meta property="og:title" content="Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity · LandscapeDisturbance.jl"/><meta property="twitter:title" content="Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity · LandscapeDisturbance.jl"/><meta name="description" content="Documentation for LandscapeDisturbance.jl."/><meta property="og:description" content="Documentation for LandscapeDisturbance.jl."/><meta property="twitter:description" content="Documentation for LandscapeDisturbance.jl."/><meta property="og:url" content="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/02_ecology_tarboton1997_catchment_hydrology_and_runoff/"/><meta property="twitter:url" content="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/02_ecology_tarboton1997_catchment_hydrology_and_runoff/"/><link rel="canonical" href="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/02_ecology_tarboton1997_catchment_hydrology_and_runoff/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">LandscapeDisturbance.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Case Studies &amp; Tutorials</span><ul><li><a class="tocitem" href="../01_ecology_rothermel1972_wildfire_and_fuel_breaks/">Surface wildfire physics (Rothermel 1972; Finney 2002), strategic fuel treatments, and post-fire connectivity</a></li><li class="is-active"><a class="tocitem" href>Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a><ul class="internal"><li><a class="tocitem" href="#About-this-case-study"><span>About this case study</span></a></li><li><a class="tocitem" href="#Part-1:-Priority-Flood-depression-filling-and-D_\\infty-vs.-D8-flow-accumulation"><span>Part 1: Priority-Flood depression filling and <span>$D_\infty$</span> vs. D8 flow accumulation</span></a></li><li><a class="tocitem" href="#Part-2:-Horton–Strahler-stream-hierarchy-and-export-to-LandscapeConnectivity.RiverNetwork"><span>Part 2: Horton–Strahler stream hierarchy and export to <code>LandscapeConnectivity.RiverNetwork</code></span></a></li><li><a class="tocitem" href="#Part-3:-Pre-fire-vs.-post-fire-SCS-CN-and-Green–Ampt-storm-runoff"><span>Part 3: Pre-fire vs. post-fire SCS-CN and Green–Ampt storm runoff</span></a></li><li><a class="tocitem" href="#Summary"><span>Summary</span></a></li></ul></li><li><a class="tocitem" href="../03_ecology_verburg2002_clues_lucc_and_conservation/">Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning</a></li></ul></li><li><a class="tocitem" href="../../categorical/">Categorical Blueprint</a></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/wildfire/">Wildfire physics, MTT spread and Weibull regimes</a></li><li><a class="tocitem" href="../../api/hydrology/">Catchment hydrology, terrain routing and runoff</a></li><li><a class="tocitem" href="../../api/lucc/">Land-use change (LUCC) and disturbance recovery</a></li><li><a class="tocitem" href="../../api/extensions/">Ecosystem interfaces, extensions and exceptions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Case Studies &amp; Tutorials</a></li><li class="is-active"><a href>Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/LandscapeDisturbance.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/LandscapeDisturbance.jl/blob/main/docs/src/tutorials/02_ecology_tarboton1997_catchment_hydrology_and_runoff.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Catchment-hydrology-(Barnes-et-al.-2014;-Tarboton-1997),-post-fire-storm-runoff,-and-dendritic-river-connectivity"><a class="docs-heading-anchor" href="#Catchment-hydrology-(Barnes-et-al.-2014;-Tarboton-1997),-post-fire-storm-runoff,-and-dendritic-river-connectivity">Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a><a id="Catchment-hydrology-(Barnes-et-al.-2014;-Tarboton-1997),-post-fire-storm-runoff,-and-dendritic-river-connectivity-1"></a><a class="docs-heading-anchor-permalink" href="#Catchment-hydrology-(Barnes-et-al.-2014;-Tarboton-1997),-post-fire-storm-runoff,-and-dendritic-river-connectivity" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#about-this-case-study">About this case study</a></li><li><a href="#part-1-priority-flood-depression-filling-and-d_infty-vs-d8-flow-accumulation">Part 1: Priority-Flood depression filling and <span>$D_\infty$</span> vs. D8 flow accumulation</a></li><li><a href="#part-2-hortonstrahler-stream-hierarchy-and-export-to-landscapeconnectivityrivernetwork">Part 2: Horton–Strahler stream hierarchy and export to <code>LandscapeConnectivity.RiverNetwork</code></a></li><li><a href="#part-3-pre-fire-vs-post-fire-scs-cn-and-greenampt-storm-runoff">Part 3: Pre-fire vs. post-fire SCS-CN and Green–Ampt storm runoff</a></li><li><a href="#summary">Summary</a></li></ul><h2 id="About-this-case-study"><a class="docs-heading-anchor" href="#About-this-case-study">About this case study</a><a id="About-this-case-study-1"></a><a class="docs-heading-anchor-permalink" href="#About-this-case-study" title="Permalink"></a></h2><p>Hydrological routing turns a raw digital elevation model (DEM) into physically grounded catchment structure, soil-moisture gradients, storm hydrographs, and stream-network connectivity:</p><ol><li><strong>Barnes, Lehman &amp; Mulla (2014)</strong> (<em>“Priority-Flood: An optimal  depression-filling and watershed-labeling algorithm for digital  elevation models”</em>, <em>Computers &amp; Geosciences</em> 62:117–127) remove  artificial pits and sinks in <span>$O(N \log N)$</span> time as an exact  idempotent closure operator on DEM rasters.</li><li><strong>O’Callaghan &amp; Mark (1984)</strong> (D8 steepest-descent) and <strong>Tarboton  (1997)</strong> (<em>“A new method for the determination of flow directions  and upslope areas in grid digital elevation models”</em>, <em>Water  Resources Research</em> 33:309–319, continuous-angle <span>$D_\infty$</span>) route  upslope drainage across terrain facets while conserving total  catchment mass identically.</li><li><strong>Beven &amp; Kirkby (1979)</strong> TOPMODEL Topographic Wetness Index  (<span>$\mathrm{TWI} = \ln(\alpha / \tan\beta)$</span>), <strong>Horton–Strahler</strong>  channel hierarchy, <strong>USDA NRCS SCS Curve Number</strong> runoff, and  <strong>Green &amp; Ampt (1911)</strong> infiltration couple topographic convergence  to post-wildfire storm runoff and aquatic barrier connectivity.</li></ol><p>This case study executes the entire hydrological pipeline live in <code>LandscapeDisturbance.jl</code>: Priority-Flood conditioning on a <span>$50 \times 50$</span> mountain watershed with carved depressions, <span>$D_\infty$</span> versus D8 flow accumulation and TWI, Horton–Strahler stream delineation, pre-fire versus post-fire SCS-CN and Green–Ampt storm hydrographs with riparian buffer mitigation, and direct export of the delineated channel DAG into <code>LandscapeConnectivity.RiverNetwork</code> for fish-passage barrier prioritisation.</p><h2 id="Part-1:-Priority-Flood-depression-filling-and-D_\\infty-vs.-D8-flow-accumulation"><a class="docs-heading-anchor" href="#Part-1:-Priority-Flood-depression-filling-and-D_\\infty-vs.-D8-flow-accumulation">Part 1: Priority-Flood depression filling and <span>$D_\infty$</span> vs. D8 flow accumulation</a><a id="Part-1:-Priority-Flood-depression-filling-and-D_\\infty-vs.-D8-flow-accumulation-1"></a><a class="docs-heading-anchor-permalink" href="#Part-1:-Priority-Flood-depression-filling-and-D_\\infty-vs.-D8-flow-accumulation" title="Permalink"></a></h2><p>We construct a <span>$50 \times 50$</span> (<span>$1.5\text{ km} \times 1.5\text{ km}$</span>, <span>$30\text{ m}$</span> cell size) branched mountain catchment draining southward toward a single main valley outlet, and deliberately carve three topographic depressions (an upper cirque tarn and two mid-valley pits) to exercise <code>fill_depressions</code> (Barnes et al. 2014).</p><pre><code class="language-julia hljs">using EcologicalInterfaces
+using LandscapeConnectivity
+using LandscapeDisturbance
+using Plots
+using ResilienceCore
+using Statistics
+include(joinpath(&quot;..&quot;, &quot;_common.jl&quot;))
+
+function build_mountain_catchment()
+    ny, nx = 50, 50
+    Z = Matrix{Float64}(undef, ny, nx)
+    for c in 1:nx, r in 1:ny
+        # Regional southward tilt toward row 50
+        base = 420.0 + 4.8 * (ny - r)
+        # Main valley along col 25 + 4 branching tributary ravines (producing Strahler 1..3)
+        d_main = abs(c - 25.0)
+        d_w1 = r &lt;= 38 ? abs((c - 13.0) - 0.55 * max(0.0, r - 16.0)) : 99.0
+        d_e1 = r &lt;= 38 ? abs((c - 37.0) + 0.55 * max(0.0, r - 16.0)) : 99.0
+        d_w2 = r &lt;= 24 ? abs((c - 6.0) - 0.55 * max(0.0, r - 6.0)) : 99.0
+        d_e2 = r &lt;= 24 ? abs((c - 44.0) + 0.55 * max(0.0, r - 6.0)) : 99.0
+        valley = min(d_main, 0.88 * d_w1 + 1.2, 0.88 * d_e1 + 1.2,
+                     0.92 * d_w2 + 2.4, 0.92 * d_e2 + 2.4)
+        # Gentle ridge undulation + micro-relief
+        ridge = 2.6 * valley + 0.045 * valley^2 + 3.0 * sin(0.22 * r) * cos(0.25 * c)
+        Z[r, c] = base + ridge + 0.03 * c
+    end
+    # Carve three closed depressions (pits/tarns)
+    Z[12:14, 15:17] .-= 18.0
+    Z[24:26, 24:26] .-= 14.0
+    Z[18:19, 34:35] .-= 12.0
+    return ElevationGrid(Z; dx=30.0, dy=30.0, crs=&quot;EPSG:32610&quot;)
+end
+
+dem_raw = build_mountain_catchment()
+dem_filled = fill_depressions(dem_raw; epsilon=0.0)
+dem_filled_twice = fill_depressions(dem_filled; epsilon=0.0)
+
+# Exact Barnes et al. (2014) closure-operator verification
+fill_depth = dem_filled.elevation .- dem_raw.elevation
+@assert all(fill_depth .&gt;= 0.0)
+@assert dem_filled_twice == dem_filled
+
+fdir_d8 = flow_direction_d8(dem_filled)
+fdir_dinf = flow_direction_dinf(dem_filled)
+acc_d8 = flow_accumulation(fdir_d8)
+acc_dinf = flow_accumulation(fdir_dinf)
+terr = terrain_slope_aspect(dem_filled; units=:radians, border=:replicate)
+twi_dinf = topographic_wetness_index(acc_dinf, terr.slope; dx=30.0)
+
+# Verify exact outlet mass conservation for both D8 and D-infinity
+out_d8 = findall(==(0), fdir_d8.target)
+out_dinf = findall(i -&gt; fdir_dinf.target1[i] == 0 &amp;&amp; fdir_dinf.target2[i] == 0,
+                   eachindex(fdir_dinf.target1))
+
+rows_hyd = [
+    [&quot;Raw DEM pits filled (cells)&quot;, count(&gt;(0.0), fill_depth)],
+    [&quot;Max depression fill depth (m)&quot;, round(maximum(fill_depth); digits=2)],
+    [&quot;Total catchment cells&quot;, length(dem_filled.elevation)],
+    [&quot;D8 outlet mass sum (cells)&quot;, round(sum(acc_d8[out_d8]); digits=6)],
+    [&quot;D-infinity outlet mass sum (cells)&quot;, round(sum(acc_dinf[out_dinf]); digits=6)],
+    [&quot;Peak D8 accumulation (cells)&quot;, round(maximum(acc_d8); digits=1)],
+    [&quot;Peak D-infinity accumulation (cells)&quot;, round(maximum(acc_dinf); digits=1)],
+    [&quot;Mean / Max TWI&quot;, &quot;$(round(mean(twi_dinf); digits=2)) / $(round(maximum(twi_dinf); digits=2))&quot;],
+]
+md_table([&quot;Hydrological diagnostic&quot;, &quot;Value&quot;], rows_hyd; digits=2)</code></pre><table><tr><th style="text-align: left">Hydrological diagnostic</th><th style="text-align: right">Value</th></tr><tr><td style="text-align: left">Raw DEM pits filled (cells)</td><td style="text-align: right">17</td></tr><tr><td style="text-align: left">Max depression fill depth (m)</td><td style="text-align: right">11.28</td></tr><tr><td style="text-align: left">Total catchment cells</td><td style="text-align: right">2500</td></tr><tr><td style="text-align: left">D8 outlet mass sum (cells)</td><td style="text-align: right">2500</td></tr><tr><td style="text-align: left">D-infinity outlet mass sum (cells)</td><td style="text-align: right">2500</td></tr><tr><td style="text-align: left">Peak D8 accumulation (cells)</td><td style="text-align: right">2500</td></tr><tr><td style="text-align: left">Peak D-infinity accumulation (cells)</td><td style="text-align: right">2500</td></tr><tr><td style="text-align: left">Mean / Max TWI</td><td style="text-align: right">7.29 / 13.74</td></tr></table><p>Let us compare log-transformed D8 versus Tarboton <span>$D_\infty$</span> flow accumulation, the Priority-Flood depression depth map, and the Beven &amp; Kirkby (1979) Topographic Wetness Index side by side.</p><pre><code class="language-julia hljs">p1 = heatmap(dem_filled.elevation; yflip=true, aspect_ratio=:equal, c=:terrain,
+             title=&quot;Conditioned DEM (m)&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;)
+p2 = heatmap(log10.(acc_d8); yflip=true, aspect_ratio=:equal, c=:Blues,
+             title=&quot;D8 log10(Flow Acc)&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;)
+p3 = heatmap(log10.(acc_dinf); yflip=true, aspect_ratio=:equal, c=:Blues,
+             title=&quot;Tarboton D-inf log10(Flow Acc)&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;)
+p4 = heatmap(twi_dinf; yflip=true, aspect_ratio=:equal, c=:viridis,
+             title=&quot;Beven-Kirkby TWI&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;)
+
+plt_hyd = plot(p1, p2, p3, p4; layout=(2, 2), size=(820, 680))
+png_figure(plt_hyd)</code></pre><p><img src="../02_ecology_tarboton1997_catchment_hydrology_and_runoff_files/figure-commonmark/cell-3-output-1.png" alt/></p><p>Notice Tarboton (1997)’s hallmark advantage: on divergent upper hillslopes, D8 collapses flow onto rigid <span>$45^\circ$</span> stripes, whereas continuous-angle <span>$D_\infty$</span> distributes upslope area smoothly across curved hillslopes while converging into identical main channels and preserving exact total catchment mass (<span>$2500.0$</span> cells at the outlets).</p><h2 id="Part-2:-Horton–Strahler-stream-hierarchy-and-export-to-LandscapeConnectivity.RiverNetwork"><a class="docs-heading-anchor" href="#Part-2:-Horton–Strahler-stream-hierarchy-and-export-to-LandscapeConnectivity.RiverNetwork">Part 2: Horton–Strahler stream hierarchy and export to <code>LandscapeConnectivity.RiverNetwork</code></a><a id="Part-2:-Horton–Strahler-stream-hierarchy-and-export-to-LandscapeConnectivity.RiverNetwork-1"></a><a class="docs-heading-anchor-permalink" href="#Part-2:-Horton–Strahler-stream-hierarchy-and-export-to-LandscapeConnectivity.RiverNetwork" title="Permalink"></a></h2><p>We delineate stream channels at a contributing-area threshold of <span>$35$</span> cells (<span>$3.15\text{ ha}$</span>), compute exact Horton–Strahler orders, delineate the contributing watershed above the main outlet, and export the channel DAG directly into <code>LandscapeConnectivity.RiverNetwork</code> via <code>hydrology_to_river_network</code>.</p><pre><code class="language-julia hljs">sn = delineate_streams(fdir_d8, acc_d8; threshold=35.0)
+_, main_out_idx = findmax(acc_d8)
+ws_mask = delineate_watershed(fdir_d8, main_out_idx)
+
+max_ord = maximum(sn.strahler)
+ord_counts = [count(==(o), sn.reach_orders) for o in 1:max_ord]
+ord_lens = [sum(sn.reach_lengths[i] for i in eachindex(sn.reach_lengths)
+                if sn.reach_orders[i] == o; init=0.0) for o in 1:max_ord]
+
+rows_st = [[o, ord_counts[o], round(ord_lens[o] / 1e3; digits=2)] for o in 1:max_ord]
+md_table([&quot;Strahler order&quot;, &quot;Number of reaches&quot;, &quot;Total reach length (km)&quot;], rows_st;
+         digits=2)</code></pre><table><tr><th style="text-align: left">Strahler order</th><th style="text-align: right">Number of reaches</th><th style="text-align: right">Total reach length (km)</th></tr><tr><td style="text-align: left">1</td><td style="text-align: right">9</td><td style="text-align: right">4.22</td></tr><tr><td style="text-align: left">2</td><td style="text-align: right">4</td><td style="text-align: right">1.76</td></tr><tr><td style="text-align: left">3</td><td style="text-align: right">2</td><td style="text-align: right">0.42</td></tr></table><p>Now we convert <code>sn</code> live into a <code>LandscapeConnectivity.RiverNetwork</code>, place culverts / post-fire debris-flow barriers on key mid-basin junctions (reducing upstream fish passability to <span>$0.25$</span> and downstream passability to <span>$0.75$</span>), and quantify the resulting drop in <strong>Cote et al. (2009)</strong> Dendritic Connectivity Index (<span>$\mathrm{DCI}_d$</span>, <span>$\mathrm{DCI}_p$</span>) alongside exact budget-constrained barrier removal prioritisation.</p><pre><code class="language-julia hljs">river_unblocked = hydrology_to_river_network(sn)
+n_edges = length(river_unblocked.edges)
+
+pup = ones(Float64, n_edges)
+pdown = ones(Float64, n_edges)
+bcosts = fill(1.0, n_edges)
+# Simulate 4 partial barriers (road culverts / post-fire debris jams)
+bar_edges = collect(1:min(4, n_edges))
+for (idx, e) in enumerate(bar_edges)
+    pup[e] = 0.20 + 0.10 * (idx - 1)
+    pdown[e] = 0.75
+    bcosts[e] = 1.5 + 0.5 * idx
+end
+
+river_bar = hydrology_to_river_network(sn; passability_up=pup, passability_down=pdown,
+                                       barrier_costs=bcosts)
+
+dci_d_free = dendritic_connectivity_index(river_unblocked; mode=:diadromous)
+dci_d_bar = dendritic_connectivity_index(river_bar; mode=:diadromous)
+dci_p_bar = dendritic_connectivity_index(river_bar; mode=:potamodromous)
+prio = barrier_removal_priority(river_bar; mode=:diadromous, budget=5.0, method=:exact)
+
+println(&quot;Exported RiverNetwork: &quot;, length(river_bar.lengths), &quot; reaches, &quot;, n_edges,
+        &quot; directed edges, total length = &quot;, round(sum(river_bar.lengths) / 1e3; digits=2),
+        &quot; km&quot;)
+println(&quot;Unobstructed DCI_d = &quot;, round(dci_d_free; digits=2),
+        &quot; -&gt; Barrier-impacted DCI_d = &quot;, round(dci_d_bar; digits=2),
+        &quot;, DCI_p = &quot;, round(dci_p_bar; digits=2))
+println(&quot;Optimal budget=5.0 removal achieves DCI_d = &quot;, round(prio.achieved_dci; digits=2),
+        &quot; (selected edges: &quot;, prio.selected_barriers, &quot;)&quot;)
+
+# Certify DEM grid-coarsening flow-accumulation error with ResilienceCore
+dem_coarse = coarsen_dem(dem_filled, 2)
+cb_dem = disturbance_coarsening_bound(dem_filled, dem_coarse;
+                                      fine_model=:catchment_30m,
+                                      coarse_model=:catchment_60m)
+println(&quot;DEM coarsening bound (30 m -&gt; 60 m): &quot;, cb_dem)</code></pre><pre><code class="nohighlight hljs">Exported RiverNetwork: 15 reaches, 14 directed edges, total length = 6.4 km
+Unobstructed DCI_d = 100.0 -&gt; Barrier-impacted DCI_d = 81.4, DCI_p = 67.79
+Optimal budget=5.0 removal achieves DCI_d = 92.51 (selected edges: [1, 2])
+DEM coarsening bound (30 m -&gt; 60 m): CoarseningBound(:catchment_30m -&gt; :catchment_60m, error_bound=0.01088128, metric=:l1, method=:aggregation)</code></pre><h2 id="Part-3:-Pre-fire-vs.-post-fire-SCS-CN-and-Green–Ampt-storm-runoff"><a class="docs-heading-anchor" href="#Part-3:-Pre-fire-vs.-post-fire-SCS-CN-and-Green–Ampt-storm-runoff">Part 3: Pre-fire vs. post-fire SCS-CN and Green–Ampt storm runoff</a><a id="Part-3:-Pre-fire-vs.-post-fire-SCS-CN-and-Green–Ampt-storm-runoff-1"></a><a class="docs-heading-anchor-permalink" href="#Part-3:-Pre-fire-vs.-post-fire-SCS-CN-and-Green–Ampt-storm-runoff" title="Permalink"></a></h2><p>Severe wildfire induces soil water repellency (hydrophobicity) and strips forest litter, sharply inflating USDA NRCS Curve Numbers (by <span>$+15$</span> to <span>$+20$</span> CN units under high burn severity) and depressing saturated hydraulic conductivity <span>$K$</span> in <strong>Green &amp; Ampt (1911)</strong> infiltration. We compare pre-fire forested hillslopes (<span>$\mathrm{CN} = 66$</span>, <span>$K = 10.9\text{ mm/h}$</span>) against moderate- and high-severity burned watersheds (<span>$\mathrm{CN} = 78, 86$</span>; <span>$K = 5.0, 2.2\text{ mm/h}$</span>), and test riparian buffer mitigation (<code>RiparianBufferAction</code>) inside <code>DisturbanceManagementProblem</code>.</p><pre><code class="language-julia hljs">precip_mm = collect(0.0:5.0:140.0)
+cn_pre = 66.0
+cn_mod = post_fire_curve_number(cn_pre, 0.6; delta_cn_max=20.0)
+cn_high = post_fire_curve_number(cn_pre, 1.0; delta_cn_max=20.0)
+
+q_pre = scs_cn_runoff(precip_mm, cn_pre)
+q_mod = scs_cn_runoff(precip_mm, cn_mod)
+q_high = scs_cn_runoff(precip_mm, cn_high)
+
+p_scs = plot(precip_mm, q_pre; label=&quot;Pre-fire forest (CN = $(Int(cn_pre)))&quot;,
+             xlabel=&quot;Storm precipitation P (mm)&quot;, ylabel=&quot;Direct storm runoff Q (mm)&quot;,
+             title=&quot;USDA NRCS SCS-CN storm runoff response&quot;)
+plot!(p_scs, precip_mm, q_mod; label=&quot;Moderate burn (CN = $(Int(cn_mod)))&quot;)
+plot!(p_scs, precip_mm, q_high; label=&quot;High-severity burn (CN = $(Int(cn_high)))&quot;)
+
+# Green-Ampt 3-hour storm hydrograph at rainfall intensity i = 30 mm/h
+times_h = collect(0.0:0.1:3.0)
+ga_pre = green_ampt_infiltration(times_h, 10.9, 110.1, 0.25, 30.0)
+ga_mod = green_ampt_infiltration(times_h, 5.0, 140.0, 0.22, 30.0)
+ga_high = green_ampt_infiltration(times_h, 2.2, 165.0, 0.18, 30.0)
+
+p_ga = plot(times_h, [g.cumulative_runoff for g in ga_pre];
+            label=&quot;Pre-fire (K=10.9 mm/h, t_p=$(round(ga_pre[end].ponding_time; digits=2)) h)&quot;,
+            xlabel=&quot;Storm duration t (h)&quot;, ylabel=&quot;Cumulative runoff excess Q(t) (mm)&quot;,
+            title=&quot;Green-Ampt (1911) cumulative runoff (i = 30 mm/h)&quot;)
+plot!(p_ga, times_h, [g.cumulative_runoff for g in ga_mod];
+      label=&quot;Moderate burn (K=5.0 mm/h, t_p=$(round(ga_mod[end].ponding_time; digits=2)) h)&quot;)
+plot!(p_ga, times_h, [g.cumulative_runoff for g in ga_high];
+      label=&quot;High burn (K=2.2 mm/h, t_p=$(round(ga_high[end].ponding_time; digits=2)) h)&quot;)
+
+plt_runoff = plot(p_scs, p_ga; layout=(1, 2), size=(900, 390))
+png_figure(plt_runoff)</code></pre><p><img src="../02_ecology_tarboton1997_catchment_hydrology_and_runoff_files/figure-commonmark/cell-6-output-1.png" alt/></p><p>Finally, we evaluate spatially distributed post-fire runoff over the entire <span>$50 \times 50$</span> catchment under an <span>$80\text{ mm}$</span> design storm, comparing an unmitigated burned basin against targeted riparian buffer restoration (<code>RiparianBufferAction</code>) applied to high-TWI valley-bottom cells (<code>twi_dinf &gt;= 9.0</code>):</p><pre><code class="language-julia hljs"># Spatially varying post-fire CN (higher on upper burned hillslopes)
+ny_h, nx_h = size(dem_filled)
+sev_grid = [clamp(0.95 - 0.012 * r, 0.2, 0.95) for r in 1:ny_h, c in 1:nx_h]
+cn_post_grid = post_fire_curve_number(fill(66.0, ny_h, nx_h), sev_grid; delta_cn_max=20.0)
+
+ws_prob = WatershedRunoffProblem(dem_filled, cn_post_grid; rainfall_mm=80.0)
+dmp = DisturbanceManagementProblem(ws_prob)
+
+riparian_mask = twi_dinf .&gt;= 9.0
+act_rip = RiparianBufferAction(:riparian_buffer, riparian_mask; cn_reduction=16.0,
+                               cost=120.0)
+
+out_unmit = outcome(dmp, simulate(dmp))
+out_rip = outcome(apply_action(dmp, act_rip), simulate(apply_action(dmp, act_rip)))
+
+rows_ws = [
+    [&quot;Post-fire unmitigated&quot;, round(out_unmit.mean_runoff_mm; digits=2),
+     round(out_unmit.total_runoff_m3; digits=0), 0.0],
+    [&quot;Riparian buffer ($(count(riparian_mask)) high-TWI cells)&quot;,
+     round(out_rip.mean_runoff_mm; digits=2),
+     round(out_rip.total_runoff_m3; digits=0), out_rip.management_cost],
+]
+md_table([&quot;Catchment strategy (80 mm storm)&quot;, &quot;Mean runoff (mm)&quot;,
+          &quot;Total storm volume (m^3)&quot;, &quot;Cost&quot;], rows_ws; digits=2)</code></pre><table><tr><th style="text-align: left">Catchment strategy (80 mm storm)</th><th style="text-align: right">Mean runoff (mm)</th><th style="text-align: right">Total storm volume (m^3)</th><th style="text-align: right">Cost</th></tr><tr><td style="text-align: left">Post-fire unmitigated</td><td style="text-align: right">33.09</td><td style="text-align: right">74442</td><td style="text-align: right">0</td></tr><tr><td style="text-align: left">Riparian buffer (217 high-TWI cells)</td><td style="text-align: right">31.38</td><td style="text-align: right">70615</td><td style="text-align: right">120</td></tr></table><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><ul><li><strong>Priority-Flood + <span>$D_\infty$</span></strong>: <code>fill_depressions</code> acts as an exact idempotent closure operator, and both D8 and Tarboton (1997) <span>$D_\infty$</span> conserve total catchment mass to machine precision while <span>$D_\infty$</span> eliminates artificial rectilinear dispersion stripes.</li><li><strong>Direct river-network export</strong>: <code>hydrology_to_river_network</code> turns delineated D8 Strahler channels directly into <code>LandscapeConnectivity.RiverNetwork</code> for immediate dendritic connectivity and barrier-removal analysis.</li><li><strong>Post-fire runoff coupling</strong>: wildfire-driven CN inflation and hydraulic-conductivity loss multiply storm runoff and shorten Green–Ampt ponding times dramatically, while high-TWI riparian buffers attenuate total catchment runoff volume.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../01_ecology_rothermel1972_wildfire_and_fuel_breaks/">« Surface wildfire physics (Rothermel 1972; Finney 2002), strategic fuel treatments, and post-fire connectivity</a><a class="docs-footer-nextpage" href="../03_ecology_verburg2002_clues_lucc_and_conservation/">Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 30 November 2026 13:34">Monday 30 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
