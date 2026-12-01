@@ -36,6 +36,7 @@
         @test surf_post isa LandscapeConnectivity.ResistanceSurface
         @test isinf(surf_post.resistance[1, 1])
         @test spatial_crs(surf_post) == "EPSG:32611"
+        @test spatial_orientation(surf_post) === nothing
         @test all(surf_post.resistance .>= surf_base.resistance)
 
         W_pre = LandscapeConnectivity.conductance_graph(surf_base)
@@ -44,6 +45,59 @@
         t_node = LandscapeConnectivity.cell_index(surf_base, 5, 9)
         @test LandscapeConnectivity.effective_resistance(W_post, s_node, t_node) >
               LandscapeConnectivity.effective_resistance(W_pre, s_node, t_node)
+
+        # Spatial orientation alignment: northern ignition (row 1 in :north_up FireLandscape)
+        # must penalise the northernmost row (row 10) of a :south_up ResistanceSurface!
+        fire_north = simulate_fire_arrival(fl, (1, 5); wind_speed=2.0, wind_dir=0.0,
+                                           max_time=1.0)
+        @test fire_north.burn_severity[1, 5] > 0.0
+        @test fire_north.burn_severity[10, 5] == 0.0
+
+        surf_south = LandscapeConnectivity.ResistanceSurface(fill(2.0, 10, 10); dx=30.0,
+                                                             dy=30.0, crs="EPSG:32611",
+                                                             orientation=:south_up)
+        surf_north = LandscapeConnectivity.ResistanceSurface(fill(2.0, 10, 10); dx=30.0,
+                                                             dy=30.0, crs="EPSG:32611",
+                                                             orientation=:north_up)
+
+        # align = :auto flips burn_severity so North (row 10) is penalised on :south_up
+        post_south = post_fire_resistance(surf_south, fire_north; penalty_factor=5.0)
+        @test spatial_orientation(post_south) === :south_up
+        @test post_south.resistance[10, 5] > surf_south.resistance[10, 5]
+        @test post_south.resistance[1, 5] == surf_south.resistance[1, 5]
+
+        # Matching :north_up needs no flip; reorienting post_north to :south_up matches post_south
+        post_north = post_fire_resistance(surf_north, fire_north; penalty_factor=5.0,
+                                          align=:error)
+        @test spatial_orientation(post_north) === :north_up
+        @test post_north.resistance[1, 5] > surf_north.resistance[1, 5]
+        @test post_north.resistance[10, 5] == surf_north.resistance[10, 5]
+        @test LandscapeConnectivity.reorient_surface(post_north, :south_up) == post_south
+
+        # align = :error throws ArgumentError on orientation mismatch
+        @test_throws ArgumentError post_fire_resistance(surf_south, fire_north;
+                                                        align=:error)
+
+        # align = :none combines by raw indices without flipping while preserving orientation
+        post_none = post_fire_resistance(surf_south, fire_north; penalty_factor=5.0,
+                                         align=:none)
+        @test spatial_orientation(post_none) === :south_up
+        @test post_none.resistance[1, 5] > surf_south.resistance[1, 5]
+        @test post_none.resistance[10, 5] == surf_south.resistance[10, 5]
+
+        # Raw burn-severity matrix with explicit burn_orientation
+        sev_raw = zeros(10, 10)
+        sev_raw[1, 3] = 0.8
+        post_raw_auto = post_fire_resistance(surf_south, sev_raw; penalty_factor=5.0,
+                                             burn_orientation=:north_up)
+        @test post_raw_auto.resistance[10, 3] ≈ 2.0 * (1.0 + 5.0 * 0.8)
+        @test post_raw_auto.resistance[1, 3] == 2.0
+        @test_throws ArgumentError post_fire_resistance(surf_south, sev_raw; align=:error,
+                                                        burn_orientation=:north_up)
+        @test_throws ArgumentError post_fire_resistance(surf_south, fire_north;
+                                                        align=:invalid)
+        @test_throws ArgumentError post_fire_resistance(surf_south, sev_raw;
+                                                        burn_orientation=:invalid)
     end
 
     @testset "ConservationPlanningExt: disturbance_risk_scenarios + robust MILP" begin

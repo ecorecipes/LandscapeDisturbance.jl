@@ -46,8 +46,8 @@ using Distributions: Distributions
 using EcologicalInterfaces: EcologicalInterfaces, AbstractEcologicalAction,
                             AbstractSpatialDomain, NoIntervention, apply_action,
                             draw_weights, no_intervention, outcome, parameter_draws,
-                            simulate, spatial_crs, spatial_extent, spatial_resolution,
-                            with_parameters
+                            simulate, spatial_crs, spatial_extent, spatial_orientation,
+                            spatial_resolution, with_parameters
 using Graphs: Graphs
 using LinearAlgebra: LinearAlgebra
 using Logging: @warn

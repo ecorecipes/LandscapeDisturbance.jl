@@ -6,6 +6,7 @@
         @test spatial_crs(dem) == "EPSG:32610"
         @test spatial_resolution(dem) == (; dx=30.0, dy=30.0)
         @test spatial_extent(dem) == (; xmin=500.0, xmax=740.0, ymin=1000.0, ymax=1240.0)
+        @test spatial_orientation(dem) === :north_up
         @test occursin("ElevationGrid", sprint(show, MIME("text/plain"), dem))
         Z[1, 1] = -999.0
         @test dem.elevation[1, 1] != -999.0 # immutability check

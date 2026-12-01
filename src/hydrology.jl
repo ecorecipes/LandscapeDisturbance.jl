@@ -23,6 +23,9 @@ Fields:
 - `dx::Float64`, `dy::Float64`: horizontal and vertical grid spacing (`m`, `> 0`).
 - `origin::Tuple{Float64,Float64}`: `(xmin, ymin)` lower-left spatial origin.
 - `crs::Union{Nothing,String}`: optional coordinate reference system identifier.
+
+Implements `EcologicalInterfaces.spatial_crs`, `spatial_extent`, `spatial_resolution`, and
+`spatial_orientation` (always `:north_up`).
 """
 struct ElevationGrid <: EcologicalInterfaces.AbstractSpatialDomain
     elevation::Matrix{Float64}
@@ -72,6 +75,8 @@ function EcologicalInterfaces.spatial_extent(dem::ElevationGrid)
     ox, oy = dem.origin
     return (; xmin=ox, xmax=ox + nx * dem.dx, ymin=oy, ymax=oy + ny * dem.dy)
 end
+
+EcologicalInterfaces.spatial_orientation(::ElevationGrid) = :north_up
 
 function Base.:(==)(a::ElevationGrid, b::ElevationGrid)
     return a.elevation == b.elevation && a.dx == b.dx && a.dy == b.dy &&

@@ -625,7 +625,8 @@ Fields:
 - `origin::Tuple{Float64,Float64}`: `(xmin, ymin)` lower-left spatial origin.
 - `crs::Union{Nothing,String}`: optional coordinate reference system identifier.
 
-Grid orientation: row `1` is North, row `ny` is South, column `1` is West, column `nx` is East.
+Grid orientation: row `1` is North, row `ny` is South, column `1` is West, column `nx` is East
+(`EcologicalInterfaces.spatial_orientation` returns `:north_up`).
 """
 struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
     fuel_ids::Matrix{Int}
@@ -757,6 +758,8 @@ function EcologicalInterfaces.spatial_extent(fl::FireLandscape)
     return (; xmin=ox, xmax=ox + nx * fl.dx, ymin=oy, ymax=oy + ny * fl.dy)
 end
 
+EcologicalInterfaces.spatial_orientation(::FireLandscape) = :north_up
+
 function Base.:(==)(a::FireLandscape, b::FireLandscape)
     return a.fuel_ids == b.fuel_ids && a.fuel_catalog == b.fuel_catalog &&
            a.elevation == b.elevation && a.moisture_dead == b.moisture_dead &&
@@ -854,6 +857,9 @@ Fields:
 - `perimeter::Float64`: external perimeter of the burned region (`m`).
 - `mean_intensity::Float64`: mean Byram fireline intensity across burned cells (`kW/m`).
 - `max_intensity::Float64`: maximum Byram fireline intensity across burned cells (`kW/m`).
+
+Implements `EcologicalInterfaces.spatial_orientation` (always `:north_up`, matching
+[`FireLandscape`](@ref)).
 """
 struct FireArrivalResult
     arrival_time::Matrix{Float64}
@@ -871,6 +877,8 @@ struct FireArrivalResult
     mean_intensity::Float64
     max_intensity::Float64
 end
+
+EcologicalInterfaces.spatial_orientation(::FireArrivalResult) = :north_up
 
 # Horn (1981) local elevation gradient (dz/dx, dz/dy) with replicated borders for fire slope
 function _local_gradient_horn(Z::Matrix{Float64}, dx::Float64, dy::Float64)

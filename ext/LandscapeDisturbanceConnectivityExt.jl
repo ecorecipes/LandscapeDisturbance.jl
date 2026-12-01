@@ -1,5 +1,6 @@
 module LandscapeDisturbanceConnectivityExt
 
+using EcologicalInterfaces: EcologicalInterfaces
 using LandscapeConnectivity: LandscapeConnectivity, ResistanceSurface, RiverNetwork
 using LandscapeDisturbance: FireArrivalResult, HydrologyError, StreamNetwork
 
@@ -86,7 +87,9 @@ end
 function _post_fire_resistance(base_surf::ResistanceSurface,
                                burn::Union{FireArrivalResult,AbstractMatrix{<:Real}};
                                penalty_factor::Real=5.0,
-                               mode::Symbol=:multiplicative)
+                               mode::Symbol=:multiplicative,
+                               align::Symbol=:auto,
+                               burn_orientation::Union{Nothing,Symbol}=nothing)
     sev = burn isa FireArrivalResult ? burn.burn_severity : burn
     size(sev) == size(base_surf.resistance) ||
         throw(ArgumentError("burn_severity size $(size(sev)) != ResistanceSurface size $(size(base_surf.resistance))"))
@@ -95,6 +98,23 @@ function _post_fire_resistance(base_surf::ResistanceSurface,
         throw(ArgumentError("penalty_factor must be finite and >= 0, got $penalty_factor"))
     mode in (:multiplicative, :additive, :exponential) ||
         throw(ArgumentError("mode must be :multiplicative, :additive, or :exponential, got :$mode"))
+    align in (:auto, :error, :none) ||
+        throw(ArgumentError("align must be :auto, :error, or :none, got :$align"))
+    burn_orientation in (nothing, :south_up, :north_up) ||
+        throw(ArgumentError("burn_orientation must be nothing, :south_up, or :north_up, got $(repr(burn_orientation))"))
+
+    surf_ori = EcologicalInterfaces.spatial_orientation(base_surf)
+    burn_ori = burn isa FireArrivalResult ? EcologicalInterfaces.spatial_orientation(burn) :
+               burn_orientation
+    if surf_ori !== nothing && burn_ori !== nothing && surf_ori !== burn_ori
+        if align === :auto
+            sev = reverse(sev; dims=1)
+        elseif align === :error
+            throw(ArgumentError("spatial orientation mismatch: ResistanceSurface is :$surf_ori " *
+                                "while burn severity is :$burn_ori (pass align=:auto to align " *
+                                "or align=:none to combine by raw indices)"))
+        end
+    end
 
     ny, nx = size(base_surf.resistance)
     R_new = Matrix{Float64}(undef, ny, nx)
@@ -115,7 +135,8 @@ function _post_fire_resistance(base_surf::ResistanceSurface,
     end
 
     return ResistanceSurface(R_new; dx=base_surf.dx, dy=base_surf.dy,
-                             origin=base_surf.origin, crs=base_surf.crs)
+                             origin=base_surf.origin, crs=base_surf.crs,
+                             orientation=surf_ori)
 end
 
 end # module LandscapeDisturbanceConnectivityExt

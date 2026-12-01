@@ -88,6 +88,7 @@
         @test spatial_crs(fl) == "EPSG:32611"
         @test spatial_resolution(fl) == (; dx=30.0, dy=30.0)
         @test spatial_extent(fl) == (; xmin=100.0, xmax=550.0, ymin=200.0, ymax=650.0)
+        @test spatial_orientation(fl) === :north_up
         @test occursin("FireLandscape", sprint(show, MIME("text/plain"), fl))
 
         # Immutability: mutating caller array does not affect FireLandscape
@@ -102,6 +103,7 @@
         @test res.arrival_time[4, 8] < res.arrival_time[12, 8] # upslope North faster than downslope South
         @test res.burned_area > 0.0
         @test res.perimeter > 0.0
+        @test spatial_orientation(res) === :north_up
         @test all(0.0 .<= res.burn_severity .<= 1.0)
         @test Tables.istable(typeof(res))
         @test length(collect(Tables.rows(res))) == 225

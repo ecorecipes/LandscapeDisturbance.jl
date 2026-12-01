@@ -384,11 +384,21 @@ end
 
 """
     post_fire_resistance(base_surf, burn_severity; penalty_factor=5.0,
-                         mode=:multiplicative)
+                         mode=:multiplicative, align=:auto,
+                         burn_orientation=nothing)
 
 Update a `LandscapeConnectivity.ResistanceSurface` after wildfire using a burn-severity
 matrix (in `[0, 1]`) or a [`FireArrivalResult`](@ref). Preserves `Inf` barriers, resolution,
-spatial origin, and CRS.
+spatial origin, CRS, and raster orientation (`EcologicalInterfaces.spatial_orientation`).
+
+Spatial orientation alignment:
+- Resolves `surf_ori = EcologicalInterfaces.spatial_orientation(base_surf)` and
+  `burn_ori = burn isa FireArrivalResult ? EcologicalInterfaces.spatial_orientation(burn) : burn_orientation`.
+- When both orientations are known and differ (`:south_up` vs `:north_up`):
+  - `align = :auto` (default): flips `burn_severity` along rows (`reverse(sev; dims=1)`) so
+    North aligns with North on `base_surf`.
+  - `align = :error`: throws `ArgumentError`.
+  - `align = :none`: combines by raw matrix indices without reorienting.
 
 Requires `using LandscapeConnectivity` (extension `LandscapeDisturbanceConnectivityExt`).
 """
