@@ -22,6 +22,7 @@ using Tables
 
     include("test_wildfire.jl")
     include("test_hydrology.jl")
+    include("test_hydrograph.jl")
     include("test_lucc.jl")
     include("test_extensions.jl")
     include("test_algebraic_laws.jl")

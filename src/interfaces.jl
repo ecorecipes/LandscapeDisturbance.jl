@@ -528,6 +528,14 @@ function Tables.rows(w::WeibullFireRegime)
              n_censored=w.n_censored)]
 end
 
+Tables.istable(::Type{StormHydrographResult}) = true
+Tables.rowaccess(::Type{StormHydrographResult}) = true
+function Tables.rows(r::StormHydrographResult)
+    return [(; time_hr=r.times_hr[i], excess_mm=r.excess_mm[i],
+             natural_discharge_m3s=r.natural_discharge_m3s[i],
+             discharge_m3s=r.discharge_m3s[i]) for i in eachindex(r.times_hr)]
+end
+
 # ==============================================================================
 # 5. Plain-Text Base.show Formatting (no emojis, <= 80 columns)
 # ==============================================================================
@@ -644,6 +652,32 @@ function Base.show(io::IO, ::MIME"text/plain", g::GreenAmptResult)
           _fmt_num(g.cumulative_infiltration; digits=3), ", f=",
           _fmt_num(g.infiltration_rate; digits=3), ", Q=",
           _fmt_num(g.cumulative_runoff; digits=3), ")")
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", uh::NashUnitHydrograph)
+    print(io, "NashUnitHydrograph(n=", _fmt_num(uh.n; digits=3), ", k_hr=",
+          _fmt_num(uh.k_hr; digits=3), ", dt_hr=", _fmt_num(uh.dt_hr; digits=3),
+          ", mean_lag=", _fmt_num(uh.n * uh.k_hr; digits=2), " hr)")
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", d::DamCascadeSpec)
+    print(io, "DamCascadeSpec(n_dams=", d.n_dams, ", storage=",
+          _fmt_num(d.storage_per_dam_m3; digits=1), " m^3/dam, Q_orif=",
+          _fmt_num(d.orifice_discharge_m3s; digits=3), " m^3/s, fill0=",
+          _fmt_num(d.initial_fill_fraction; digits=2), ")")
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::StormHydrographResult)
+    println(io, "StormHydrographResult (", length(r.times_hr), " steps, overtopped=",
+            r.overtopped, ")")
+    print(io, "  peak_nat=", _fmt_num(r.peak_natural_m3s; digits=3), " m^3/s, peak_att=",
+          _fmt_num(r.peak_attenuated_m3s; digits=3), " m^3/s (atten=",
+          _fmt_num(100.0 * r.peak_attenuation_fraction; digits=1), "%, lag=",
+          _fmt_num(r.peak_lag_hr; digits=2), " hr), runoff=",
+          _fmt_num(r.total_runoff_m3; digits=1), " m^3")
     return nothing
 end
 

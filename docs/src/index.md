@@ -25,8 +25,12 @@ land-use / land-cover change (LUCC) with ecological recovery metrics in Julia 1.
   ``D_\infty`` ([`flow_direction_dinf`](@ref)) routing, exact topological
   [`flow_accumulation`](@ref), **Beven & Kirkby (1979)** [`topographic_wetness_index`](@ref),
   Horton–Strahler [`strahler_order`](@ref), [`delineate_streams`](@ref),
-  [`delineate_watershed`](@ref), USDA NRCS [`scs_cn_runoff`](@ref), and exact
-  **Green & Ampt (1911)** [`green_ampt_infiltration`](@ref).
+  [`delineate_watershed`](@ref), USDA NRCS [`scs_cn_runoff`](@ref), exact
+  **Green & Ampt (1911)** [`green_ampt_infiltration`](@ref), **Nash (1957)** linear
+  reservoir unit hydrographs ([`NashUnitHydrograph`](@ref),
+  [`unit_hydrograph_ordinates`](@ref)), and beaver / leaky-dam cascade storm routing
+  ([`DamCascadeSpec`](@ref), [`StormHydrographResult`](@ref),
+  [`simulate_storm_hydrograph`](@ref)).
 - **Land-use / land-cover change & ecological recovery**: empirical Markov chain
   estimation and projection ([`fit_markov_lucc`](@ref), [`project_markov_lucc`](@ref)),
   **Verburg et al. (2002)** CLUE-S demand-constrained spatial allocation

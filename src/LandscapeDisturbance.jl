@@ -26,8 +26,11 @@ Provides:
   [`flow_accumulation`](@ref), **Beven & Kirkby (1979)** [`topographic_wetness_index`](@ref),
   Horton–Strahler [`strahler_order`](@ref), [`delineate_streams`](@ref),
   [`delineate_watershed`](@ref), USDA NRCS [`scs_cn_runoff`](@ref) /
-  [`post_fire_curve_number`](@ref), and exact **Green & Ampt (1911)**
-  [`green_ampt_infiltration`](@ref).
+  [`post_fire_curve_number`](@ref), exact **Green & Ampt (1911)** [`green_ampt_infiltration`](@ref), **Nash (1957)** linear
+  reservoir unit hydrographs ([`NashUnitHydrograph`](@ref),
+  [`unit_hydrograph_ordinates`](@ref)), and beaver / leaky-dam cascade storm routing
+  ([`DamCascadeSpec`](@ref), [`StormHydrographResult`](@ref),
+  [`simulate_storm_hydrograph`](@ref)).
 - **Land-use / land-cover change & ecological recovery**: empirical Markov LUCC
   ([`fit_markov_lucc`](@ref), [`project_markov_lucc`](@ref),
   [`project_markov_trajectory`](@ref)), **Verburg et al. (2002)** CLUE-S demand-constrained
@@ -69,13 +72,15 @@ export anderson_fuel_model, anderson_fuel_models, rothermel_spread, elliptical_f
        apply_fuel_break, apply_prescribed_burn, fit_fire_regime_weibull, fire_hazard,
        fire_survival, fire_burn_probability
 
-# Catchment hydrology, terrain routing, streams, SCS-CN & Green-Ampt
+# Catchment hydrology, terrain routing, streams, SCS-CN, Green-Ampt & hydrographs
 export ElevationGrid, TerrainAttributes, FlowDirectionD8, FlowDirectionDInf,
-       StreamNetwork, GreenAmptResult
+       StreamNetwork, GreenAmptResult, NashUnitHydrograph, DamCascadeSpec,
+       StormHydrographResult
 export coarsen_dem, terrain_slope_aspect, fill_depressions, flow_direction_d8,
        flow_direction_dinf, flow_accumulation, topographic_wetness_index,
        delineate_streams, strahler_order, delineate_watershed, scs_cn_retention,
-       scs_cn_runoff, post_fire_curve_number, green_ampt_infiltration
+       scs_cn_runoff, post_fire_curve_number, green_ampt_infiltration,
+       unit_hydrograph_ordinates, simulate_storm_hydrograph
 
 # LUCC & disturbance recovery metrics
 export MarkovLUCCModel, CLUESResult, RecoveryMetricsResult
@@ -92,6 +97,7 @@ include("errors.jl")
 include("utils.jl")
 include("wildfire.jl")
 include("hydrology.jl")
+include("hydrograph.jl")
 include("lucc.jl")
 include("interfaces.jl")
 

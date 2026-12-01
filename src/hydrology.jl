@@ -722,6 +722,8 @@ end
 """
     topographic_wetness_index(acc::AbstractMatrix{<:Real}, slope::AbstractMatrix{<:Real};
                               dx=30.0, min_slope=1e-4) -> Matrix{Float64}
+    topographic_wetness_index(dem::ElevationGrid, acc::AbstractMatrix{<:Real};
+                              border=:replicate, dx=dem.dx, min_slope=1e-4) -> Matrix{Float64}
 
 Compute the **Beven & Kirkby (1979)** TOPMODEL Topographic Wetness Index:
 
@@ -733,6 +735,11 @@ Compute the **Beven & Kirkby (1979)** TOPMODEL Topographic Wetness Index:
 where `acc` is upstream contributing flow accumulation in cell counts, `dx` is the cell
 spacing (`m`), and `slope` is the terrain slope angle `β` in radians (clamped below by
 `min_slope > 0` to avoid division by zero on flat valley bottoms).
+
+When called with an [`ElevationGrid`](@ref) `dem` and flow-accumulation matrix `acc`,
+Horn (1981) cell slopes in radians are computed directly from `dem` (using `dem.dx` and
+`dem.dy` via [`terrain_slope_aspect`](@ref)) and forwarded to
+`topographic_wetness_index(acc, slope; dx=dx, min_slope=min_slope)`.
 """
 function topographic_wetness_index(acc::AbstractMatrix{<:Real},
                                    slope::AbstractMatrix{<:Real};
@@ -761,6 +768,17 @@ function topographic_wetness_index(acc::AbstractMatrix{<:Real},
         end
     end
     return twi
+end
+
+function topographic_wetness_index(dem::ElevationGrid,
+                                   acc::AbstractMatrix{<:Real};
+                                   border::Symbol=:replicate,
+                                   dx::Real=dem.dx,
+                                   min_slope::Real=1e-4)
+    size(dem.elevation) == size(acc) ||
+        throw(HydrologyError("dem size $(size(dem.elevation)) != acc size $(size(acc))"))
+    terr = terrain_slope_aspect(dem; units=:radians, border=border)
+    return topographic_wetness_index(acc, terr.slope; dx=dx, min_slope=min_slope)
 end
 
 # ==============================================================================

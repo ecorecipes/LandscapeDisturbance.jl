@@ -60,6 +60,21 @@
         terr = terrain_slope_aspect(filled)
         twi = topographic_wetness_index(accinf, terr.slope; dx=30.0)
         @test twi[10, 5] > twi[1, 1]
+
+        # ElevationGrid overload parity with explicit slope-matrix call (including anisotropic dx/dy)
+        twi_dem = topographic_wetness_index(filled, accinf)
+        @test twi_dem == twi
+        twi_dem_ms = topographic_wetness_index(filled, accinf; min_slope=1e-2)
+        @test twi_dem_ms == topographic_wetness_index(accinf, terr.slope; dx=30.0,
+                                                      min_slope=1e-2)
+        twi_dem_nan = topographic_wetness_index(filled, accinf; border=:nan)
+        @test isnan(twi_dem_nan[1, 1])
+        @test twi_dem_nan[5, 5] == twi[5, 5]
+        dem_aniso = ElevationGrid(filled.elevation; dx=25.0, dy=40.0)
+        terr_aniso = terrain_slope_aspect(dem_aniso; units=:radians)
+        @test topographic_wetness_index(dem_aniso, accinf) ==
+              topographic_wetness_index(accinf, terr_aniso.slope; dx=25.0)
+        @test_throws HydrologyError topographic_wetness_index(filled, ones(2, 2))
     end
 
     @testset "Stream delineation, Horton-Strahler ordering & watershed delineation" begin

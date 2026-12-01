@@ -1,6 +1,6 @@
 name = "LandscapeDisturbance"
 uuid = "9e2aaea9-95f9-4919-93a0-7cc1094aa84e"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Simon Frost <sdwfrost@gmail.com>"]
 
 [deps]
@@ -42,7 +42,7 @@ Distributions = "0.25"
 EcologicalInterfaces = "0.1.2"
 Graphs = "1"
 HiGHS = "1"
-JSON = "1"
+JSON = "0.21, 1"
 LandscapeConnectivity = "0.1"
 LinearAlgebra = "1"
 Logging = "1"

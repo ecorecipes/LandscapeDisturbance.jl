@@ -43,3 +43,13 @@ post_fire_curve_number
 GreenAmptResult
 green_ampt_infiltration
 ```
+
+## Storm Hydrograph Routing and Beaver / Leaky-Dam Cascades
+
+```@docs
+NashUnitHydrograph
+unit_hydrograph_ordinates
+DamCascadeSpec
+StormHydrographResult
+simulate_storm_hydrograph
+```
