@@ -53,11 +53,11 @@ struct NashUnitHydrograph
     end
 end
 
-function NashUnitHydrograph(n::Real, k_hr::Real; dt_hr::Real=1.0)
+function NashUnitHydrograph(n::Real, k_hr::Real; dt_hr::Real = 1.0)
     return NashUnitHydrograph(n, k_hr, dt_hr)
 end
 
-function NashUnitHydrograph(; n::Real=3.0, k_hr::Real=2.0, dt_hr::Real=1.0)
+function NashUnitHydrograph(; n::Real = 3.0, k_hr::Real = 2.0, dt_hr::Real = 1.0)
     return NashUnitHydrograph(n, k_hr, dt_hr)
 end
 
@@ -183,13 +183,15 @@ struct DamCascadeSpec
     phosphorus_retention::Float64
     nitrogen_retention::Float64
 
-    function DamCascadeSpec(n_dams::Integer,
-                            storage_per_dam_m3::Real,
-                            orifice_discharge_m3s::Real,
-                            initial_fill_fraction::Real,
-                            sediment_trap_efficiency::Real,
-                            phosphorus_retention::Real,
-                            nitrogen_retention::Real)
+    function DamCascadeSpec(
+            n_dams::Integer,
+            storage_per_dam_m3::Real,
+            orifice_discharge_m3s::Real,
+            initial_fill_fraction::Real,
+            sediment_trap_efficiency::Real,
+            phosphorus_retention::Real,
+            nitrogen_retention::Real
+        )
         nd = Int(n_dams)
         nd >= 0 || throw(HydrologyError("n_dams must be >= 0, got $n_dams"))
         s_m3 = Float64(storage_per_dam_m3)
@@ -214,29 +216,36 @@ struct DamCascadeSpec
     end
 end
 
-function DamCascadeSpec(n_dams::Integer,
-                        storage_per_dam_m3::Real,
-                        orifice_discharge_m3s::Real;
-                        initial_fill_fraction::Real=0.2,
-                        sediment_trap_efficiency::Real=0.55,
-                        phosphorus_retention::Real=0.45,
-                        nitrogen_retention::Real=0.35)
-    return DamCascadeSpec(n_dams, storage_per_dam_m3, orifice_discharge_m3s,
-                          initial_fill_fraction, sediment_trap_efficiency,
-                          phosphorus_retention, nitrogen_retention)
+function DamCascadeSpec(
+        n_dams::Integer,
+        storage_per_dam_m3::Real,
+        orifice_discharge_m3s::Real;
+        initial_fill_fraction::Real = 0.2,
+        sediment_trap_efficiency::Real = 0.55,
+        phosphorus_retention::Real = 0.45,
+        nitrogen_retention::Real = 0.35
+    )
+    return DamCascadeSpec(
+        n_dams, storage_per_dam_m3, orifice_discharge_m3s,
+        initial_fill_fraction, sediment_trap_efficiency,
+        phosphorus_retention, nitrogen_retention
+    )
 end
 
 function DamCascadeSpec(;
-                        n_dams::Integer=5,
-                        storage_per_dam_m3::Real=500.0,
-                        orifice_discharge_m3s::Real=0.5,
-                        initial_fill_fraction::Real=0.2,
-                        sediment_trap_efficiency::Real=0.55,
-                        phosphorus_retention::Real=0.45,
-                        nitrogen_retention::Real=0.35)
-    return DamCascadeSpec(n_dams, storage_per_dam_m3, orifice_discharge_m3s,
-                          initial_fill_fraction, sediment_trap_efficiency,
-                          phosphorus_retention, nitrogen_retention)
+        n_dams::Integer = 5,
+        storage_per_dam_m3::Real = 500.0,
+        orifice_discharge_m3s::Real = 0.5,
+        initial_fill_fraction::Real = 0.2,
+        sediment_trap_efficiency::Real = 0.55,
+        phosphorus_retention::Real = 0.45,
+        nitrogen_retention::Real = 0.35
+    )
+    return DamCascadeSpec(
+        n_dams, storage_per_dam_m3, orifice_discharge_m3s,
+        initial_fill_fraction, sediment_trap_efficiency,
+        phosphorus_retention, nitrogen_retention
+    )
 end
 
 # ==============================================================================
@@ -379,7 +388,7 @@ function _route_dam_cascade(Q_nat::Vector{Float64}, dt_s::Float64, dams::DamCasc
 
     max_storage = isempty(total_storage_t) ? 0.0 : maximum(total_storage_t)
     return Q_curr, max_storage, residual_storage, overtopped, 1.0 - rem_sed, 1.0 - rem_p,
-           1.0 - rem_n
+        1.0 - rem_n
 end
 
 """
@@ -410,27 +419,29 @@ Physics and exact conservation properties:
    small/moderate storms; diminished attenuation upon overtopping during extreme events)
    and exact volume conservation accounting for `residual_storage_m3`.
 """
-function simulate_storm_hydrograph(storm_precip_mm::AbstractVector{<:Real},
-                                   cn::Real,
-                                   area_km2::Real,
-                                   uh::NashUnitHydrograph;
-                                   dams::Union{Nothing,DamCascadeSpec}=nothing,
-                                   Ia_ratio::Real=0.2,
-                                   tail_steps::Union{Nothing,Integer}=nothing)
+function simulate_storm_hydrograph(
+        storm_precip_mm::AbstractVector{<:Real},
+        cn::Real,
+        area_km2::Real,
+        uh::NashUnitHydrograph;
+        dams::Union{Nothing, DamCascadeSpec} = nothing,
+        Ia_ratio::Real = 0.2,
+        tail_steps::Union{Nothing, Integer} = nothing
+    )
     M = length(storm_precip_mm)
     M >= 1 || throw(HydrologyError("storm_precip_mm must be non-empty"))
     area = Float64(area_km2)
     (isfinite(area) && area > 0.0) ||
         throw(HydrologyError("area_km2 must be finite and > 0, got $area_km2"))
     # Validate CN and Ia_ratio upfront via scs_cn_runoff
-    scs_cn_runoff(0.0, cn; Ia_ratio=Ia_ratio)
+    scs_cn_runoff(0.0, cn; Ia_ratio = Ia_ratio)
 
     t_steps = if tail_steps === nothing
         uh_tail_hr = uh.n * uh.k_hr + 10.0 * sqrt(uh.n) * uh.k_hr
         dam_tail_hr = if dams !== nothing && dams.n_dams > 0 &&
-                         dams.storage_per_dam_m3 > 0.0
+                dams.storage_per_dam_m3 > 0.0
             tau_hr = (1.0 - dams.initial_fill_fraction) * dams.storage_per_dam_m3 /
-                     (3600.0 * dams.orifice_discharge_m3s)
+                (3600.0 * dams.orifice_discharge_m3s)
             dams.n_dams * tau_hr + 8.0 * sqrt(Float64(dams.n_dams)) * tau_hr
         else
             0.0
@@ -457,7 +468,7 @@ function simulate_storm_hydrograph(storm_precip_mm::AbstractVector{<:Real},
         (isfinite(pm) && pm >= 0.0) ||
             throw(HydrologyError("storm_precip_mm[$m] must be finite and >= 0, got $(storm_precip_mm[m])"))
         p_cum += pm
-        q_cum = scs_cn_runoff(p_cum, cn; Ia_ratio=Ia_ratio)
+        q_cum = scs_cn_runoff(p_cum, cn; Ia_ratio = Ia_ratio)
         excess_mm[m] = max(0.0, q_cum - q_cum_prev)
         q_cum_prev = q_cum
     end
@@ -480,9 +491,9 @@ function simulate_storm_hydrograph(storm_precip_mm::AbstractVector{<:Real},
 
     dt_s = uh.dt_hr * 3600.0
     discharge_m3s, max_storage_used_m3, residual_storage_m3, overtopped, sed_frac, p_frac, n_frac = if dams ===
-                                                                                                       nothing ||
-                                                                                                       dams.n_dams ==
-                                                                                                       0
+            nothing ||
+            dams.n_dams ==
+            0
         (copy(natural_discharge_m3s), 0.0, 0.0, false, 0.0, 0.0, 0.0)
     else
         _route_dam_cascade(natural_discharge_m3s, dt_s, dams)
@@ -498,8 +509,10 @@ function simulate_storm_hydrograph(storm_precip_mm::AbstractVector{<:Real},
         peak_lag = 0.0
     end
 
-    return StormHydrographResult(times_hr, excess_mm, natural_discharge_m3s, discharge_m3s,
-                                 peak_nat, peak_att, peak_atten, peak_lag, total_runoff_m3,
-                                 max_storage_used_m3, residual_storage_m3, overtopped,
-                                 sed_frac, p_frac, n_frac)
+    return StormHydrographResult(
+        times_hr, excess_mm, natural_discharge_m3s, discharge_m3s,
+        peak_nat, peak_att, peak_atten, peak_lag, total_runoff_m3,
+        max_storage_used_m3, residual_storage_m3, overtopped,
+        sed_frac, p_frac, n_frac
+    )
 end

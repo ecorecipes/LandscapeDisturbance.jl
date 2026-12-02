@@ -4,12 +4,16 @@ using EcologicalInterfaces: EcologicalInterfaces
 using LandscapeConnectivity: LandscapeConnectivity, ResistanceSurface, RiverNetwork
 using LandscapeDisturbance: FireArrivalResult, HydrologyError, StreamNetwork
 
-function _hydrology_to_river_network(stream_net::StreamNetwork;
-                                     outlet::Union{Nothing,Integer}=nothing,
-                                     passability_up::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                                     passability_down::Union{Nothing,
-                                                             AbstractVector{<:Real}}=nothing,
-                                     barrier_costs::Union{Nothing,AbstractVector{<:Real}}=nothing)
+function _hydrology_to_river_network(
+        stream_net::StreamNetwork;
+        outlet::Union{Nothing, Integer} = nothing,
+        passability_up::Union{Nothing, AbstractVector{<:Real}} = nothing,
+        passability_down::Union{
+            Nothing,
+            AbstractVector{<:Real},
+        } = nothing,
+        barrier_costs::Union{Nothing, AbstractVector{<:Real}} = nothing
+    )
     R = length(stream_net.reach_lengths)
     R >= 1 || throw(HydrologyError("StreamNetwork contains no reaches"))
     isempty(stream_net.reach_outlets) &&
@@ -66,30 +70,34 @@ function _hydrology_to_river_network(stream_net::StreamNetwork;
     end
 
     kept = _basin_reaches(chosen_outlet)
-    old_to_new = Dict{Int,Int}(r => i for (i, r) in enumerate(kept))
+    old_to_new = Dict{Int, Int}(r => i for (i, r) in enumerate(kept))
     N_sub = length(kept)
     lens = Float64[stream_net.reach_lengths[r] for r in kept]
     rnames = Symbol[Symbol(:reach_, r, :_ord, stream_net.reach_orders[r]) for r in kept]
-    sub_edges = Tuple{Int,Int}[]
+    sub_edges = Tuple{Int, Int}[]
     for (u, v) in stream_net.reach_edges
         if haskey(old_to_new, u) && haskey(old_to_new, v)
             push!(sub_edges, (old_to_new[u], old_to_new[v]))
         end
     end
 
-    return RiverNetwork(lens, sub_edges; reach_names=rnames,
-                        outlet=old_to_new[chosen_outlet],
-                        passability_up=passability_up,
-                        passability_down=passability_down,
-                        barrier_costs=barrier_costs)
+    return RiverNetwork(
+        lens, sub_edges; reach_names = rnames,
+        outlet = old_to_new[chosen_outlet],
+        passability_up = passability_up,
+        passability_down = passability_down,
+        barrier_costs = barrier_costs
+    )
 end
 
-function _post_fire_resistance(base_surf::ResistanceSurface,
-                               burn::Union{FireArrivalResult,AbstractMatrix{<:Real}};
-                               penalty_factor::Real=5.0,
-                               mode::Symbol=:multiplicative,
-                               align::Symbol=:auto,
-                               burn_orientation::Union{Nothing,Symbol}=nothing)
+function _post_fire_resistance(
+        base_surf::ResistanceSurface,
+        burn::Union{FireArrivalResult, AbstractMatrix{<:Real}};
+        penalty_factor::Real = 5.0,
+        mode::Symbol = :multiplicative,
+        align::Symbol = :auto,
+        burn_orientation::Union{Nothing, Symbol} = nothing
+    )
     sev = burn isa FireArrivalResult ? burn.burn_severity : burn
     size(sev) == size(base_surf.resistance) ||
         throw(ArgumentError("burn_severity size $(size(sev)) != ResistanceSurface size $(size(base_surf.resistance))"))
@@ -105,14 +113,18 @@ function _post_fire_resistance(base_surf::ResistanceSurface,
 
     surf_ori = EcologicalInterfaces.spatial_orientation(base_surf)
     burn_ori = burn isa FireArrivalResult ? EcologicalInterfaces.spatial_orientation(burn) :
-               burn_orientation
+        burn_orientation
     if surf_ori !== nothing && burn_ori !== nothing && surf_ori !== burn_ori
         if align === :auto
-            sev = reverse(sev; dims=1)
+            sev = reverse(sev; dims = 1)
         elseif align === :error
-            throw(ArgumentError("spatial orientation mismatch: ResistanceSurface is :$surf_ori " *
-                                "while burn severity is :$burn_ori (pass align=:auto to align " *
-                                "or align=:none to combine by raw indices)"))
+            throw(
+                ArgumentError(
+                    "spatial orientation mismatch: ResistanceSurface is :$surf_ori " *
+                        "while burn severity is :$burn_ori (pass align=:auto to align " *
+                        "or align=:none to combine by raw indices)"
+                )
+            )
         end
     end
 
@@ -134,9 +146,11 @@ function _post_fire_resistance(base_surf::ResistanceSurface,
         end
     end
 
-    return ResistanceSurface(R_new; dx=base_surf.dx, dy=base_surf.dy,
-                             origin=base_surf.origin, crs=base_surf.crs,
-                             orientation=surf_ori)
+    return ResistanceSurface(
+        R_new; dx = base_surf.dx, dy = base_surf.dy,
+        origin = base_surf.origin, crs = base_surf.crs,
+        orientation = surf_ori
+    )
 end
 
 end # module LandscapeDisturbanceConnectivityExt

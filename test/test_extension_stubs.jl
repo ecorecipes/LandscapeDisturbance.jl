@@ -2,7 +2,7 @@
     dem = ElevationGrid([5.0 4.0 3.0; 4.0 3.0 2.0; 3.0 2.0 1.0])
     fdir = flow_direction_d8(fill_depressions(dem))
     acc = flow_accumulation(fdir)
-    sn = delineate_streams(fdir, acc; threshold=2.0)
+    sn = delineate_streams(fdir, acc; threshold = 2.0)
     fl = FireLandscape(fill(1, 3, 3))
 
     err1 = try
@@ -39,7 +39,7 @@
     @test occursin("ConservationPlanning", sprint(showerror, err3))
 
     err4 = try
-        disturbance_decision_problem(fl, [no_intervention], [(; wind_speed=5.0)])
+        disturbance_decision_problem(fl, [no_intervention], [(; wind_speed = 5.0)])
         nothing
     catch e
         e

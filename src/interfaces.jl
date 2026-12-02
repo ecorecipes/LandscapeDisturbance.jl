@@ -18,7 +18,7 @@ struct FuelBreakAction <: AbstractEcologicalAction
     cells::Any
     cost::Float64
 
-    function FuelBreakAction(name::Union{Symbol,AbstractString}, cells; cost::Real=0.0)
+    function FuelBreakAction(name::Union{Symbol, AbstractString}, cells; cost::Real = 0.0)
         cf = Float64(cost)
         (isfinite(cf) && cf >= 0.0) ||
             throw(ArgumentError("cost must be finite and nonnegative, got $cost"))
@@ -37,19 +37,21 @@ to `cells` on a [`FireLandscape`](@ref) via [`apply_prescribed_burn`](@ref).
 struct PrescribedBurnAction <: AbstractEcologicalAction
     name::Symbol
     cells::Any
-    fuel_id::Union{Nothing,Int}
-    target_fuel::Union{Nothing,FuelModel}
+    fuel_id::Union{Nothing, Int}
+    target_fuel::Union{Nothing, FuelModel}
     load_multiplier::Float64
     depth_multiplier::Float64
     cost::Float64
 
-    function PrescribedBurnAction(name::Union{Symbol,AbstractString},
-                                  cells;
-                                  fuel_id::Union{Nothing,Integer}=nothing,
-                                  target_fuel::Union{Nothing,FuelModel}=nothing,
-                                  load_multiplier::Real=0.4,
-                                  depth_multiplier::Real=load_multiplier,
-                                  cost::Real=0.0)
+    function PrescribedBurnAction(
+            name::Union{Symbol, AbstractString},
+            cells;
+            fuel_id::Union{Nothing, Integer} = nothing,
+            target_fuel::Union{Nothing, FuelModel} = nothing,
+            load_multiplier::Real = 0.4,
+            depth_multiplier::Real = load_multiplier,
+            cost::Real = 0.0
+        )
         lm = Float64(load_multiplier)
         dm = Float64(depth_multiplier)
         (isfinite(lm) && 0.0 < lm <= 1.0) ||
@@ -79,11 +81,13 @@ struct RiparianBufferAction <: AbstractEcologicalAction
     min_cn::Float64
     cost::Float64
 
-    function RiparianBufferAction(name::Union{Symbol,AbstractString},
-                                  cells;
-                                  cn_reduction::Real=10.0,
-                                  min_cn::Real=30.0,
-                                  cost::Real=0.0)
+    function RiparianBufferAction(
+            name::Union{Symbol, AbstractString},
+            cells;
+            cn_reduction::Real = 10.0,
+            min_cn::Real = 30.0,
+            cost::Real = 0.0
+        )
         red = Float64(cn_reduction)
         (isfinite(red) && red >= 0.0) ||
             throw(ArgumentError("cn_reduction must be finite and >= 0, got $cn_reduction"))
@@ -118,10 +122,12 @@ struct WatershedRunoffProblem
     rainfall_mm::Float64
     Ia_ratio::Float64
 
-    function WatershedRunoffProblem(dem::ElevationGrid,
-                                    curve_number::Union{Real,AbstractMatrix{<:Real}};
-                                    rainfall_mm::Real=75.0,
-                                    Ia_ratio::Real=0.2)
+    function WatershedRunoffProblem(
+            dem::ElevationGrid,
+            curve_number::Union{Real, AbstractMatrix{<:Real}};
+            rainfall_mm::Real = 75.0,
+            Ia_ratio::Real = 0.2
+        )
         ny, nx = size(dem.elevation)
         CN = if curve_number isa Real
             v = Float64(curve_number)
@@ -161,9 +167,9 @@ Immutable decision-ready landscape disturbance management problem wrapping a
 `EcologicalInterfaces` adapter verbs (`with_parameters`, `apply_action`, `simulate`,
 `outcome`, `parameter_draws`, `draw_weights`) without depending on `DecisionAnalysis.jl`.
 """
-struct DisturbanceManagementProblem{T,A,P<:NamedTuple}
+struct DisturbanceManagementProblem{T, A, P <: NamedTuple}
     target::T
-    ignitions::Vector{Tuple{Int,Int}}
+    ignitions::Vector{Tuple{Int, Int}}
     wind_speed::Float64
     wind_dir::Float64
     max_time::Float64
@@ -172,37 +178,45 @@ struct DisturbanceManagementProblem{T,A,P<:NamedTuple}
     action::A
     parameters::P
 
-    function DisturbanceManagementProblem(target::T;
-                                          ignitions=nothing,
-                                          wind_speed::Real=5.0,
-                                          wind_dir::Real=0.0,
-                                          max_time::Real=Inf,
-                                          directions::Int=8,
-                                          wind_limit::Symbol=:none,
-                                          action::A=no_intervention,
-                                          parameters::P=NamedTuple()) where {T,A,
-                                                                             P<:NamedTuple}
+    function DisturbanceManagementProblem(
+            target::T;
+            ignitions = nothing,
+            wind_speed::Real = 5.0,
+            wind_dir::Real = 0.0,
+            max_time::Real = Inf,
+            directions::Int = 8,
+            wind_limit::Symbol = :none,
+            action::A = no_intervention,
+            parameters::P = NamedTuple()
+        ) where {
+            T, A,
+            P <: NamedTuple,
+        }
         (target isa FireLandscape || target isa WatershedRunoffProblem) ||
             throw(ArgumentError("target must be FireLandscape or WatershedRunoffProblem, got $(typeof(target))"))
         ign_vec = if target isa FireLandscape
             ny, nx = size(target.fuel_ids)
             if ignitions === nothing
-                Tuple{Int,Int}[(cld(ny, 2), cld(nx, 2))]
-            elseif ignitions isa Tuple{Integer,Integer} || ignitions isa Integer ||
-                   ignitions isa CartesianIndex{2}
-                Tuple{Int,Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
+                Tuple{Int, Int}[(cld(ny, 2), cld(nx, 2))]
+            elseif ignitions isa Tuple{Integer, Integer} || ignitions isa Integer ||
+                    ignitions isa CartesianIndex{2}
+                Tuple{Int, Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
             else
-                out = Tuple{Int,Int}[]
+                out = Tuple{Int, Int}[]
                 for item in ignitions
                     push!(out, _resolve_cell_coord(item, ny, nx, :ignitions))
                 end
                 isempty(out) &&
-                    throw(FuelModelError(:ignitions, ignitions,
-                                         "ignitions must be non-empty"))
+                    throw(
+                    FuelModelError(
+                        :ignitions, ignitions,
+                        "ignitions must be non-empty"
+                    )
+                )
                 out
             end
         else
-            Tuple{Int,Int}[]
+            Tuple{Int, Int}[]
         end
         ws = Float64(wind_speed)
         (isfinite(ws) && ws >= 0.0) ||
@@ -214,8 +228,10 @@ struct DisturbanceManagementProblem{T,A,P<:NamedTuple}
             throw(ArgumentError("max_time must be >= 0 (or Inf), got $max_time"))
         directions in (8, 16) ||
             throw(ArgumentError("directions must be 8 or 16, got $directions"))
-        return new{T,A,P}(target, ign_vec, ws, wd, mt, directions, wind_limit, action,
-                          parameters)
+        return new{T, A, P}(
+            target, ign_vec, ws, wd, mt, directions, wind_limit, action,
+            parameters
+        )
     end
 end
 
@@ -225,10 +241,12 @@ function _apply_params_disturbance(fl::FireLandscape, θ::NamedTuple)
     if !haskey(θ, :moisture_dead) && !haskey(θ, :moisture_live)
         return fl
     end
-    return FireLandscape(fl.fuel_ids; elevation=fl.elevation, moisture_dead=md,
-                         moisture_live=ml, fuel_break=fl.fuel_break,
-                         fuel_catalog=fl.fuel_catalog, dx=fl.dx, dy=fl.dy,
-                         origin=fl.origin, crs=fl.crs)
+    return FireLandscape(
+        fl.fuel_ids; elevation = fl.elevation, moisture_dead = md,
+        moisture_live = ml, fuel_break = fl.fuel_break,
+        fuel_catalog = fl.fuel_catalog, dx = fl.dx, dy = fl.dy,
+        origin = fl.origin, crs = fl.crs
+    )
 end
 
 function _apply_params_disturbance(ws::WatershedRunoffProblem, θ::NamedTuple)
@@ -241,39 +259,51 @@ function _apply_params_disturbance(ws::WatershedRunoffProblem, θ::NamedTuple)
     else
         ws.curve_number
     end
-    return WatershedRunoffProblem(ws.dem, cn; rainfall_mm=rain, Ia_ratio=ia)
+    return WatershedRunoffProblem(ws.dem, cn; rainfall_mm = rain, Ia_ratio = ia)
 end
 
-function EcologicalInterfaces.with_parameters(prob::DisturbanceManagementProblem,
-                                              θ::NamedTuple)
+function EcologicalInterfaces.with_parameters(
+        prob::DisturbanceManagementProblem,
+        θ::NamedTuple
+    )
     new_target = _apply_params_disturbance(prob.target, θ)
     new_ws = haskey(θ, :wind_speed) ? Float64(θ.wind_speed) : prob.wind_speed
     new_wd = haskey(θ, :wind_dir) ? Float64(θ.wind_dir) : prob.wind_dir
     new_mt = haskey(θ, :max_time) ? Float64(θ.max_time) : prob.max_time
     new_ign = haskey(θ, :ignitions) ? θ.ignitions : prob.ignitions
-    return DisturbanceManagementProblem(new_target; ignitions=new_ign, wind_speed=new_ws,
-                                        wind_dir=new_wd, max_time=new_mt,
-                                        directions=prob.directions,
-                                        wind_limit=prob.wind_limit, action=prob.action,
-                                        parameters=merge(prob.parameters, θ))
+    return DisturbanceManagementProblem(
+        new_target; ignitions = new_ign, wind_speed = new_ws,
+        wind_dir = new_wd, max_time = new_mt,
+        directions = prob.directions,
+        wind_limit = prob.wind_limit, action = prob.action,
+        parameters = merge(prob.parameters, θ)
+    )
 end
 
-function EcologicalInterfaces.apply_action(prob::DisturbanceManagementProblem,
-                                           ::NoIntervention)
+function EcologicalInterfaces.apply_action(
+        prob::DisturbanceManagementProblem,
+        ::NoIntervention
+    )
     return prob
 end
 
-function EcologicalInterfaces.apply_action(prob::DisturbanceManagementProblem,
-                                           action::AbstractEcologicalAction)
-    return DisturbanceManagementProblem(prob.target; ignitions=prob.ignitions,
-                                        wind_speed=prob.wind_speed, wind_dir=prob.wind_dir,
-                                        max_time=prob.max_time, directions=prob.directions,
-                                        wind_limit=prob.wind_limit, action=action,
-                                        parameters=prob.parameters)
+function EcologicalInterfaces.apply_action(
+        prob::DisturbanceManagementProblem,
+        action::AbstractEcologicalAction
+    )
+    return DisturbanceManagementProblem(
+        prob.target; ignitions = prob.ignitions,
+        wind_speed = prob.wind_speed, wind_dir = prob.wind_dir,
+        max_time = prob.max_time, directions = prob.directions,
+        wind_limit = prob.wind_limit, action = action,
+        parameters = prob.parameters
+    )
 end
 
-function EcologicalInterfaces.simulate(prob::DisturbanceManagementProblem{FireLandscape};
-                                       rng::AbstractRNG=Xoshiro(1))
+function EcologicalInterfaces.simulate(
+        prob::DisturbanceManagementProblem{FireLandscape};
+        rng::AbstractRNG = Xoshiro(1)
+    )
     _ = rng # deterministic MTT solver
     fl = prob.target
     a = prob.action
@@ -285,26 +315,34 @@ function EcologicalInterfaces.simulate(prob::DisturbanceManagementProblem{FireLa
         apply_fuel_break(fl, a.cells)
     elseif a isa PrescribedBurnAction
         cost = a.cost
-        apply_prescribed_burn(fl, a.cells; fuel_id=a.fuel_id, target_fuel=a.target_fuel,
-                              load_multiplier=a.load_multiplier,
-                              depth_multiplier=a.depth_multiplier)
+        apply_prescribed_burn(
+            fl, a.cells; fuel_id = a.fuel_id, target_fuel = a.target_fuel,
+            load_multiplier = a.load_multiplier,
+            depth_multiplier = a.depth_multiplier
+        )
     else
         throw(ArgumentError("unsupported action type $(typeof(a)) for FireLandscape"))
     end
-    res = simulate_fire_arrival(fl_eff, prob.ignitions; wind_speed=prob.wind_speed,
-                                wind_dir=prob.wind_dir, max_time=prob.max_time,
-                                directions=prob.directions, wind_limit=prob.wind_limit)
+    res = simulate_fire_arrival(
+        fl_eff, prob.ignitions; wind_speed = prob.wind_speed,
+        wind_dir = prob.wind_dir, max_time = prob.max_time,
+        directions = prob.directions, wind_limit = prob.wind_limit
+    )
     tot_area = length(fl_eff.fuel_ids) * fl_eff.dx * fl_eff.dy
     burned_frac = res.burned_area / tot_area
     mean_sev = mean(res.burn_severity)
-    return (; fire=res, burned_area=res.burned_area, burned_fraction=burned_frac,
-            perimeter=res.perimeter, mean_intensity=res.mean_intensity,
-            max_intensity=res.max_intensity, mean_severity=mean_sev,
-            management_cost=cost)
+    return (;
+        fire = res, burned_area = res.burned_area, burned_fraction = burned_frac,
+        perimeter = res.perimeter, mean_intensity = res.mean_intensity,
+        max_intensity = res.max_intensity, mean_severity = mean_sev,
+        management_cost = cost,
+    )
 end
 
-function EcologicalInterfaces.simulate(prob::DisturbanceManagementProblem{WatershedRunoffProblem};
-                                       rng::AbstractRNG=Xoshiro(1))
+function EcologicalInterfaces.simulate(
+        prob::DisturbanceManagementProblem{WatershedRunoffProblem};
+        rng::AbstractRNG = Xoshiro(1)
+    )
     _ = rng
     ws = prob.target
     a = prob.action
@@ -323,38 +361,50 @@ function EcologicalInterfaces.simulate(prob::DisturbanceManagementProblem{Waters
     else
         throw(ArgumentError("unsupported action type $(typeof(a)) for WatershedRunoffProblem"))
     end
-    Q_mm = scs_cn_runoff(ws.rainfall_mm, cn_eff; Ia_ratio=ws.Ia_ratio)
+    Q_mm = scs_cn_runoff(ws.rainfall_mm, cn_eff; Ia_ratio = ws.Ia_ratio)
     cell_area = ws.dem.dx * ws.dem.dy
-    total_m3 = sum(Q_mm) * 1e-3 * cell_area
-    return (; runoff_mm=Q_mm, mean_runoff_mm=mean(Q_mm), peak_runoff_mm=maximum(Q_mm),
-            total_runoff_m3=total_m3, management_cost=cost)
+    total_m3 = sum(Q_mm) * 1.0e-3 * cell_area
+    return (;
+        runoff_mm = Q_mm, mean_runoff_mm = mean(Q_mm), peak_runoff_mm = maximum(Q_mm),
+        total_runoff_m3 = total_m3, management_cost = cost,
+    )
 end
 
-function EcologicalInterfaces.outcome(::DisturbanceManagementProblem{FireLandscape},
-                                      sol::NamedTuple)
-    return (; burned_area=sol.burned_area, burned_fraction=sol.burned_fraction,
-            perimeter=sol.perimeter, mean_intensity=sol.mean_intensity,
-            max_intensity=sol.max_intensity, mean_severity=sol.mean_severity,
-            management_cost=sol.management_cost)
+function EcologicalInterfaces.outcome(
+        ::DisturbanceManagementProblem{FireLandscape},
+        sol::NamedTuple
+    )
+    return (;
+        burned_area = sol.burned_area, burned_fraction = sol.burned_fraction,
+        perimeter = sol.perimeter, mean_intensity = sol.mean_intensity,
+        max_intensity = sol.max_intensity, mean_severity = sol.mean_severity,
+        management_cost = sol.management_cost,
+    )
 end
 
-function EcologicalInterfaces.outcome(::DisturbanceManagementProblem{WatershedRunoffProblem},
-                                      sol::NamedTuple)
-    return (; mean_runoff_mm=sol.mean_runoff_mm, peak_runoff_mm=sol.peak_runoff_mm,
-            total_runoff_m3=sol.total_runoff_m3, management_cost=sol.management_cost)
+function EcologicalInterfaces.outcome(
+        ::DisturbanceManagementProblem{WatershedRunoffProblem},
+        sol::NamedTuple
+    )
+    return (;
+        mean_runoff_mm = sol.mean_runoff_mm, peak_runoff_mm = sol.peak_runoff_mm,
+        total_runoff_m3 = sol.total_runoff_m3, management_cost = sol.management_cost,
+    )
 end
 
-function EcologicalInterfaces.parameter_draws(regime::WeibullFireRegime;
-                                              n_draws::Integer=1000,
-                                              rng::AbstractRNG=Xoshiro(1))
+function EcologicalInterfaces.parameter_draws(
+        regime::WeibullFireRegime;
+        n_draws::Integer = 1000,
+        rng::AbstractRNG = Xoshiro(1)
+    )
     nd = Int(n_draws)
     nd >= 1 || throw(ArgumentError("n_draws must be >= 1, got $n_draws"))
     dist = Distributions.Weibull(regime.shape, regime.scale)
     draws = Float64[rand(rng, dist) for _ in 1:nd]
-    return (; fire_interval=draws)
+    return (; fire_interval = draws)
 end
 
-function EcologicalInterfaces.draw_weights(::WeibullFireRegime; n_draws::Integer=1000)
+function EcologicalInterfaces.draw_weights(::WeibullFireRegime; n_draws::Integer = 1000)
     nd = Int(n_draws)
     nd >= 1 || throw(ArgumentError("n_draws must be >= 1, got $n_draws"))
     return fill(1.0 / nd, nd)
@@ -377,8 +427,12 @@ Requires `using LandscapeConnectivity` (extension `LandscapeDisturbanceConnectiv
 function hydrology_to_river_network(args...; kwargs...)
     ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceConnectivityExt)
     ext === nothing &&
-        throw(MissingDisturbanceExtensionError(:hydrology_to_river_network,
-                                               :LandscapeConnectivity))
+        throw(
+        MissingDisturbanceExtensionError(
+            :hydrology_to_river_network,
+            :LandscapeConnectivity
+        )
+    )
     return ext._hydrology_to_river_network(args...; kwargs...)
 end
 
@@ -405,8 +459,12 @@ Requires `using LandscapeConnectivity` (extension `LandscapeDisturbanceConnectiv
 function post_fire_resistance(args...; kwargs...)
     ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceConnectivityExt)
     ext === nothing &&
-        throw(MissingDisturbanceExtensionError(:post_fire_resistance,
-                                               :LandscapeConnectivity))
+        throw(
+        MissingDisturbanceExtensionError(
+            :post_fire_resistance,
+            :LandscapeConnectivity
+        )
+    )
     return ext._post_fire_resistance(args...; kwargs...)
 end
 
@@ -426,11 +484,17 @@ Requires `using ConservationPlanning` (extension
 `LandscapeDisturbanceConservationPlanningExt`).
 """
 function disturbance_risk_scenarios(args...; kwargs...)
-    ext = Base.get_extension(LandscapeDisturbance,
-                             :LandscapeDisturbanceConservationPlanningExt)
+    ext = Base.get_extension(
+        LandscapeDisturbance,
+        :LandscapeDisturbanceConservationPlanningExt
+    )
     ext === nothing &&
-        throw(MissingDisturbanceExtensionError(:disturbance_risk_scenarios,
-                                               :ConservationPlanning))
+        throw(
+        MissingDisturbanceExtensionError(
+            :disturbance_risk_scenarios,
+            :ConservationPlanning
+        )
+    )
     return ext._disturbance_risk_scenarios(args...; kwargs...)
 end
 
@@ -444,11 +508,17 @@ interventions across weather / hydrological uncertainty scenarios into a
 Requires `using DecisionAnalysis` (extension `LandscapeDisturbanceDecisionAnalysisExt`).
 """
 function disturbance_decision_problem(args...; kwargs...)
-    ext = Base.get_extension(LandscapeDisturbance,
-                             :LandscapeDisturbanceDecisionAnalysisExt)
+    ext = Base.get_extension(
+        LandscapeDisturbance,
+        :LandscapeDisturbanceDecisionAnalysisExt
+    )
     ext === nothing &&
-        throw(MissingDisturbanceExtensionError(:disturbance_decision_problem,
-                                               :DecisionAnalysis))
+        throw(
+        MissingDisturbanceExtensionError(
+            :disturbance_decision_problem,
+            :DecisionAnalysis
+        )
+    )
     return ext._disturbance_decision_problem(args...; kwargs...)
 end
 
@@ -464,8 +534,12 @@ Requires `using ResilienceCore` (extension `LandscapeDisturbanceResilienceCoreEx
 function disturbance_coarsening_bound(args...; kwargs...)
     ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceResilienceCoreExt)
     ext === nothing &&
-        throw(MissingDisturbanceExtensionError(:disturbance_coarsening_bound,
-                                               :ResilienceCore))
+        throw(
+        MissingDisturbanceExtensionError(
+            :disturbance_coarsening_bound,
+            :ResilienceCore
+        )
+    )
     return ext._disturbance_coarsening_bound(args...; kwargs...)
 end
 
@@ -480,10 +554,14 @@ function Tables.rows(res::FireArrivalResult)
     rows = NamedTuple[]
     sizehint!(rows, ny * nx)
     for c in 1:nx, r in 1:ny
-        push!(rows,
-              (; row=r, col=c, arrival_time=res.arrival_time[r, c],
-               burned=res.burned[r, c], fireline_intensity=res.fireline_intensity[r, c],
-               flame_length=res.flame_length[r, c], burn_severity=res.burn_severity[r, c]))
+        push!(
+            rows,
+            (;
+                row = r, col = c, arrival_time = res.arrival_time[r, c],
+                burned = res.burned[r, c], fireline_intensity = res.fireline_intensity[r, c],
+                flame_length = res.flame_length[r, c], burn_severity = res.burn_severity[r, c],
+            )
+        )
     end
     return rows
 end
@@ -492,9 +570,13 @@ Tables.istable(::Type{StreamNetwork}) = true
 Tables.rowaccess(::Type{StreamNetwork}) = true
 function Tables.rows(sn::StreamNetwork)
     out_set = Set(sn.reach_outlets)
-    return [(; reach_id=i, strahler_order=sn.reach_orders[i], length_m=sn.reach_lengths[i],
-             n_cells=length(sn.reach_cells[i]), is_outlet=(i in out_set))
-            for i in eachindex(sn.reach_lengths)]
+    return [
+        (;
+            reach_id = i, strahler_order = sn.reach_orders[i], length_m = sn.reach_lengths[i],
+            n_cells = length(sn.reach_cells[i]), is_outlet = (i in out_set),
+        )
+            for i in eachindex(sn.reach_lengths)
+    ]
 end
 
 Tables.istable(::Type{MarkovLUCCModel}) = true
@@ -504,10 +586,14 @@ function Tables.rows(m::MarkovLUCCModel)
     rows = NamedTuple[]
     sizehint!(rows, K * K)
     for i in 1:K, j in 1:K
-        push!(rows,
-              (; from_class=m.classes[i], to_class=m.classes[j],
-               from_name=m.class_names[i], to_name=m.class_names[j],
-               count=m.count_matrix[i, j], probability=m.transition_matrix[i, j]))
+        push!(
+            rows,
+            (;
+                from_class = m.classes[i], to_class = m.classes[j],
+                from_name = m.class_names[i], to_name = m.class_names[j],
+                count = m.count_matrix[i, j], probability = m.transition_matrix[i, j],
+            )
+        )
     end
     return rows
 end
@@ -515,32 +601,44 @@ end
 Tables.istable(::Type{CLUESResult}) = true
 Tables.rowaccess(::Type{CLUESResult}) = true
 function Tables.rows(r::CLUESResult)
-    return [(; class=r.classes[k], demand=r.demand_areas[k], allocated=r.allocated_areas[k],
-             relative_error=r.relative_errors[k], iter_multiplier=r.iter_multipliers[k])
-            for k in eachindex(r.classes)]
+    return [
+        (;
+            class = r.classes[k], demand = r.demand_areas[k], allocated = r.allocated_areas[k],
+            relative_error = r.relative_errors[k], iter_multiplier = r.iter_multipliers[k],
+        )
+            for k in eachindex(r.classes)
+    ]
 end
 
 Tables.istable(::Type{WeibullFireRegime}) = true
 Tables.rowaccess(::Type{WeibullFireRegime}) = true
 function Tables.rows(w::WeibullFireRegime)
-    return [(; shape=w.shape, scale=w.scale, mean_interval=w.mean_interval,
-             median_interval=w.median_interval, loglik=w.loglik, n_obs=w.n_obs,
-             n_censored=w.n_censored)]
+    return [
+        (;
+            shape = w.shape, scale = w.scale, mean_interval = w.mean_interval,
+            median_interval = w.median_interval, loglik = w.loglik, n_obs = w.n_obs,
+            n_censored = w.n_censored,
+        ),
+    ]
 end
 
 Tables.istable(::Type{StormHydrographResult}) = true
 Tables.rowaccess(::Type{StormHydrographResult}) = true
 function Tables.rows(r::StormHydrographResult)
-    return [(; time_hr=r.times_hr[i], excess_mm=r.excess_mm[i],
-             natural_discharge_m3s=r.natural_discharge_m3s[i],
-             discharge_m3s=r.discharge_m3s[i]) for i in eachindex(r.times_hr)]
+    return [
+        (;
+            time_hr = r.times_hr[i], excess_mm = r.excess_mm[i],
+            natural_discharge_m3s = r.natural_discharge_m3s[i],
+            discharge_m3s = r.discharge_m3s[i],
+        ) for i in eachindex(r.times_hr)
+    ]
 end
 
 # ==============================================================================
 # 5. Plain-Text Base.show Formatting (no emojis, <= 80 columns)
 # ==============================================================================
 
-function _fmt_num(x::Real; digits::Int=4)
+function _fmt_num(x::Real; digits::Int = 4)
     isnan(x) && return "NaN"
     isinf(x) && return x > 0 ? "Inf" : "-Inf"
     return string(round(Float64(x); digits))
@@ -573,141 +671,189 @@ end
 
 function Base.show(io::IO, ::MIME"text/plain", fm::FuelModel)
     println(io, "FuelModel(:", fm.name, ", code=", fm.code, ")")
-    print(io, "  loads (kg/m^2): 1h=", _fmt_num(fm.load_1h; digits=3), ", 10h=",
-          _fmt_num(fm.load_10h; digits=3), ", 100h=", _fmt_num(fm.load_100h; digits=3),
-          ", live=", _fmt_num(fm.load_live_herb + fm.load_live_woody; digits=3),
-          "; depth=", _fmt_num(fm.depth; digits=2), " m, Mx=",
-          _fmt_num(100 * fm.moisture_extinction; digits=1), "%")
+    print(
+        io, "  loads (kg/m^2): 1h=", _fmt_num(fm.load_1h; digits = 3), ", 10h=",
+        _fmt_num(fm.load_10h; digits = 3), ", 100h=", _fmt_num(fm.load_100h; digits = 3),
+        ", live=", _fmt_num(fm.load_live_herb + fm.load_live_woody; digits = 3),
+        "; depth=", _fmt_num(fm.depth; digits = 2), " m, Mx=",
+        _fmt_num(100 * fm.moisture_extinction; digits = 1), "%"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::RothermelResult)
     println(io, "RothermelResult")
-    print(io, "  ROS=", _fmt_num(r.ros; digits=2), " m/min, I_R=",
-          _fmt_num(r.reaction_intensity; digits=1), " kW/m^2, I_B=",
-          _fmt_num(r.byram_intensity; digits=1), " kW/m, L_f=",
-          _fmt_num(r.flame_length; digits=2), " m (phi_w=",
-          _fmt_num(r.wind_factor; digits=2), ", phi_s=",
-          _fmt_num(r.slope_factor; digits=2), ")")
+    print(
+        io, "  ROS=", _fmt_num(r.ros; digits = 2), " m/min, I_R=",
+        _fmt_num(r.reaction_intensity; digits = 1), " kW/m^2, I_B=",
+        _fmt_num(r.byram_intensity; digits = 1), " kW/m, L_f=",
+        _fmt_num(r.flame_length; digits = 2), " m (phi_w=",
+        _fmt_num(r.wind_factor; digits = 2), ", phi_s=",
+        _fmt_num(r.slope_factor; digits = 2), ")"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", fl::FireLandscape)
     ny, nx = size(fl.fuel_ids)
     nb = count(fl.fuel_break)
-    println(io, "FireLandscape (", ny, " x ", nx, " cells, ", nb, " fuel-break cells; dx=",
-            _fmt_num(fl.dx; digits=1), " m, dy=", _fmt_num(fl.dy; digits=1), " m)")
-    print(io, "  elevation range: [", _fmt_num(minimum(fl.elevation); digits=1), ", ",
-          _fmt_num(maximum(fl.elevation); digits=1), "] m, crs=",
-          fl.crs === nothing ? "none" : fl.crs)
+    println(
+        io, "FireLandscape (", ny, " x ", nx, " cells, ", nb, " fuel-break cells; dx=",
+        _fmt_num(fl.dx; digits = 1), " m, dy=", _fmt_num(fl.dy; digits = 1), " m)"
+    )
+    print(
+        io, "  elevation range: [", _fmt_num(minimum(fl.elevation); digits = 1), ", ",
+        _fmt_num(maximum(fl.elevation); digits = 1), "] m, crs=",
+        fl.crs === nothing ? "none" : fl.crs
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::FireArrivalResult)
     ny, nx = size(r.arrival_time)
     nb = count(r.burned)
-    println(io, "FireArrivalResult (", ny, " x ", nx, ", ", nb, "/", ny * nx,
-            " cells burned; max_time=", _fmt_num(r.max_time; digits=1), " min)")
-    print(io, "  burned_area=", _fmt_num(r.burned_area / 1e4; digits=2),
-          " ha, perimeter=", _fmt_num(r.perimeter; digits=1), " m, mean I_B=",
-          _fmt_num(r.mean_intensity; digits=1), " kW/m, max I_B=",
-          _fmt_num(r.max_intensity; digits=1), " kW/m")
+    println(
+        io, "FireArrivalResult (", ny, " x ", nx, ", ", nb, "/", ny * nx,
+        " cells burned; max_time=", _fmt_num(r.max_time; digits = 1), " min)"
+    )
+    print(
+        io, "  burned_area=", _fmt_num(r.burned_area / 1.0e4; digits = 2),
+        " ha, perimeter=", _fmt_num(r.perimeter; digits = 1), " m, mean I_B=",
+        _fmt_num(r.mean_intensity; digits = 1), " kW/m, max I_B=",
+        _fmt_num(r.max_intensity; digits = 1), " kW/m"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::WeibullFireRegime)
-    println(io, "WeibullFireRegime (n_obs=", r.n_obs, ", n_censored=", r.n_censored,
-            ", logLik=", _fmt_num(r.loglik; digits=3), ")")
-    print(io, "  shape c=", _fmt_num(r.shape; digits=4), ", scale b=",
-          _fmt_num(r.scale; digits=2), ", mean FRI=", _fmt_num(r.mean_interval; digits=2),
-          ", median FRI=", _fmt_num(r.median_interval; digits=2))
+    println(
+        io, "WeibullFireRegime (n_obs=", r.n_obs, ", n_censored=", r.n_censored,
+        ", logLik=", _fmt_num(r.loglik; digits = 3), ")"
+    )
+    print(
+        io, "  shape c=", _fmt_num(r.shape; digits = 4), ", scale b=",
+        _fmt_num(r.scale; digits = 2), ", mean FRI=", _fmt_num(r.mean_interval; digits = 2),
+        ", median FRI=", _fmt_num(r.median_interval; digits = 2)
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", dem::ElevationGrid)
     ny, nx = size(dem.elevation)
     lo, hi = extrema(dem.elevation)
-    println(io, "ElevationGrid (", ny, " x ", nx, " cells; dx=",
-            _fmt_num(dem.dx; digits=1), " m, dy=", _fmt_num(dem.dy; digits=1), " m)")
-    print(io, "  elevation range: [", _fmt_num(lo; digits=2), ", ", _fmt_num(hi; digits=2),
-          "] m, crs=", dem.crs === nothing ? "none" : dem.crs)
+    println(
+        io, "ElevationGrid (", ny, " x ", nx, " cells; dx=",
+        _fmt_num(dem.dx; digits = 1), " m, dy=", _fmt_num(dem.dy; digits = 1), " m)"
+    )
+    print(
+        io, "  elevation range: [", _fmt_num(lo; digits = 2), ", ", _fmt_num(hi; digits = 2),
+        "] m, crs=", dem.crs === nothing ? "none" : dem.crs
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", sn::StreamNetwork)
     ny, nx = size(sn.stream_mask)
     max_ord = isempty(sn.reach_orders) ? 0 : maximum(sn.reach_orders)
-    println(io, "StreamNetwork (", ny, " x ", nx, ", ", count(sn.stream_mask),
-            " channel cells, ", length(sn.reach_lengths), " reaches, max Strahler=",
-            max_ord, ")")
-    print(io, "  outlets=", length(sn.reach_outlets), ", total length=",
-          _fmt_num(sum(sn.reach_lengths); digits=1), " m, threshold=",
-          _fmt_num(sn.threshold; digits=1))
+    println(
+        io, "StreamNetwork (", ny, " x ", nx, ", ", count(sn.stream_mask),
+        " channel cells, ", length(sn.reach_lengths), " reaches, max Strahler=",
+        max_ord, ")"
+    )
+    print(
+        io, "  outlets=", length(sn.reach_outlets), ", total length=",
+        _fmt_num(sum(sn.reach_lengths); digits = 1), " m, threshold=",
+        _fmt_num(sn.threshold; digits = 1)
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", g::GreenAmptResult)
-    print(io, "GreenAmptResult(t=", _fmt_num(g.t; digits=3), ", t_p=",
-          _fmt_num(g.ponding_time; digits=3), ", F=",
-          _fmt_num(g.cumulative_infiltration; digits=3), ", f=",
-          _fmt_num(g.infiltration_rate; digits=3), ", Q=",
-          _fmt_num(g.cumulative_runoff; digits=3), ")")
+    print(
+        io, "GreenAmptResult(t=", _fmt_num(g.t; digits = 3), ", t_p=",
+        _fmt_num(g.ponding_time; digits = 3), ", F=",
+        _fmt_num(g.cumulative_infiltration; digits = 3), ", f=",
+        _fmt_num(g.infiltration_rate; digits = 3), ", Q=",
+        _fmt_num(g.cumulative_runoff; digits = 3), ")"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", uh::NashUnitHydrograph)
-    print(io, "NashUnitHydrograph(n=", _fmt_num(uh.n; digits=3), ", k_hr=",
-          _fmt_num(uh.k_hr; digits=3), ", dt_hr=", _fmt_num(uh.dt_hr; digits=3),
-          ", mean_lag=", _fmt_num(uh.n * uh.k_hr; digits=2), " hr)")
+    print(
+        io, "NashUnitHydrograph(n=", _fmt_num(uh.n; digits = 3), ", k_hr=",
+        _fmt_num(uh.k_hr; digits = 3), ", dt_hr=", _fmt_num(uh.dt_hr; digits = 3),
+        ", mean_lag=", _fmt_num(uh.n * uh.k_hr; digits = 2), " hr)"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", d::DamCascadeSpec)
-    print(io, "DamCascadeSpec(n_dams=", d.n_dams, ", storage=",
-          _fmt_num(d.storage_per_dam_m3; digits=1), " m^3/dam, Q_orif=",
-          _fmt_num(d.orifice_discharge_m3s; digits=3), " m^3/s, fill0=",
-          _fmt_num(d.initial_fill_fraction; digits=2), ")")
+    print(
+        io, "DamCascadeSpec(n_dams=", d.n_dams, ", storage=",
+        _fmt_num(d.storage_per_dam_m3; digits = 1), " m^3/dam, Q_orif=",
+        _fmt_num(d.orifice_discharge_m3s; digits = 3), " m^3/s, fill0=",
+        _fmt_num(d.initial_fill_fraction; digits = 2), ")"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::StormHydrographResult)
-    println(io, "StormHydrographResult (", length(r.times_hr), " steps, overtopped=",
-            r.overtopped, ")")
-    print(io, "  peak_nat=", _fmt_num(r.peak_natural_m3s; digits=3), " m^3/s, peak_att=",
-          _fmt_num(r.peak_attenuated_m3s; digits=3), " m^3/s (atten=",
-          _fmt_num(100.0 * r.peak_attenuation_fraction; digits=1), "%, lag=",
-          _fmt_num(r.peak_lag_hr; digits=2), " hr), runoff=",
-          _fmt_num(r.total_runoff_m3; digits=1), " m^3")
+    println(
+        io, "StormHydrographResult (", length(r.times_hr), " steps, overtopped=",
+        r.overtopped, ")"
+    )
+    print(
+        io, "  peak_nat=", _fmt_num(r.peak_natural_m3s; digits = 3), " m^3/s, peak_att=",
+        _fmt_num(r.peak_attenuated_m3s; digits = 3), " m^3/s (atten=",
+        _fmt_num(100.0 * r.peak_attenuation_fraction; digits = 1), "%, lag=",
+        _fmt_num(r.peak_lag_hr; digits = 2), " hr), runoff=",
+        _fmt_num(r.total_runoff_m3; digits = 1), " m^3"
+    )
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", m::MarkovLUCCModel)
     K = length(m.classes)
     println(io, "MarkovLUCCModel (", K, " classes, ", sum(m.count_matrix), " cells)")
-    rows = [[String(m.class_names[i]), string(m.initial_counts[i]),
-             string(m.final_counts[i]), _fmt_num(m.transition_matrix[i, i]; digits=3)]
-            for i in 1:K]
+    rows = [
+        [
+            String(m.class_names[i]), string(m.initial_counts[i]),
+            string(m.final_counts[i]), _fmt_num(m.transition_matrix[i, i]; digits = 3),
+        ]
+            for i in 1:K
+    ]
     _print_table(io, ["class", "n_t0", "n_t1", "P_ii"], rows)
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::CLUESResult)
-    println(io, "CLUESResult (", length(r.classes), " classes, iterations=", r.iterations,
-            ", converged=", r.converged, ", changed=",
-            _fmt_num(100 * r.change_fraction; digits=2), "%)")
-    rows = [[string(r.classes[k]), _fmt_num(r.demand_areas[k]; digits=1),
-             string(r.allocated_areas[k]), _fmt_num(100 * r.relative_errors[k]; digits=2)]
-            for k in eachindex(r.classes)]
+    println(
+        io, "CLUESResult (", length(r.classes), " classes, iterations=", r.iterations,
+        ", converged=", r.converged, ", changed=",
+        _fmt_num(100 * r.change_fraction; digits = 2), "%)"
+    )
+    rows = [
+        [
+            string(r.classes[k]), _fmt_num(r.demand_areas[k]; digits = 1),
+            string(r.allocated_areas[k]), _fmt_num(100 * r.relative_errors[k]; digits = 2),
+        ]
+            for k in eachindex(r.classes)
+    ]
     _print_table(io, ["class", "demand", "alloc", "err%"], rows)
     return nothing
 end
 
 function Base.show(io::IO, ::MIME"text/plain", r::RecoveryMetricsResult)
-    println(io, "RecoveryMetricsResult (recovered=", r.recovered, ", trough_idx=",
-            r.trough_idx, ")")
-    print(io, "  baseline=", _fmt_num(r.baseline; digits=3), ", drop=",
-          _fmt_num(r.resistance_drop; digits=3), ", recovery_time=",
-          _fmt_num(r.recovery_time; digits=2), ", latitude=",
-          _fmt_num(r.latitude; digits=3), ", debt=", _fmt_num(r.recovery_debt; digits=3))
+    println(
+        io, "RecoveryMetricsResult (recovered=", r.recovered, ", trough_idx=",
+        r.trough_idx, ")"
+    )
+    print(
+        io, "  baseline=", _fmt_num(r.baseline; digits = 3), ", drop=",
+        _fmt_num(r.resistance_drop; digits = 3), ", recovery_time=",
+        _fmt_num(r.recovery_time; digits = 2), ", latitude=",
+        _fmt_num(r.latitude; digits = 3), ", debt=", _fmt_num(r.recovery_debt; digits = 3)
+    )
     return nothing
 end

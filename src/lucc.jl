@@ -46,11 +46,13 @@ Classes with zero cells at `t₀` receive an absorbing self-transition `P[i, i] 
 every row of `P` sums to `1.0`. Setting `ignore_zero=true` excludes cells coded `0` in
 either map (mask/nodata).
 """
-function fit_markov_lucc(map_t0::AbstractArray{<:Integer},
-                         map_t1::AbstractArray{<:Integer};
-                         classes::Union{Nothing,AbstractVector{<:Integer}}=nothing,
-                         class_names::Union{Nothing,AbstractVector}=nothing,
-                         ignore_zero::Bool=false)
+function fit_markov_lucc(
+        map_t0::AbstractArray{<:Integer},
+        map_t1::AbstractArray{<:Integer};
+        classes::Union{Nothing, AbstractVector{<:Integer}} = nothing,
+        class_names::Union{Nothing, AbstractVector} = nothing,
+        ignore_zero::Bool = false
+    )
     size(map_t0) == size(map_t1) ||
         throw(LUCCError("map_t0 size $(size(map_t0)) != map_t1 size $(size(map_t1))"))
     isempty(map_t0) && throw(LUCCError("land-cover maps must be non-empty"))
@@ -85,7 +87,7 @@ function fit_markov_lucc(map_t0::AbstractArray{<:Integer},
         out
     end
 
-    c2idx = Dict{Int,Int}(c => i for (i, c) in enumerate(cls))
+    c2idx = Dict{Int, Int}(c => i for (i, c) in enumerate(cls))
     C = zeros(Int, K, K)
     n_valid = 0
     for i in eachindex(map_t0)
@@ -103,8 +105,8 @@ function fit_markov_lucc(map_t0::AbstractArray{<:Integer},
     end
     n_valid > 0 || throw(LUCCError("no valid land-cover transitions found"))
 
-    init_cnt = vec(sum(C; dims=2))
-    fin_cnt = vec(sum(C; dims=1))
+    init_cnt = vec(sum(C; dims = 2))
+    fin_cnt = vec(sum(C; dims = 1))
     P = zeros(Float64, K, K)
     for i in 1:K
         if init_cnt[i] > 0
@@ -131,13 +133,13 @@ function _validate_stochastic_matrix(P::AbstractMatrix{<:Real})
         rs = 0.0
         for j in 1:K
             v = Float64(P[i, j])
-            (isfinite(v) && v >= -1e-12) ||
+            (isfinite(v) && v >= -1.0e-12) ||
                 throw(LUCCError("transition matrix entry P[$i, $j] = $v must be finite and >= 0"))
             v < 0.0 && (v = 0.0)
             Pm[i, j] = v
             rs += v
         end
-        abs(rs - 1.0) <= 1e-8 ||
+        abs(rs - 1.0) <= 1.0e-8 ||
             throw(LUCCError("row $i of transition matrix P sums to $rs (expected 1.0)"))
     end
     return Pm
@@ -160,8 +162,10 @@ Obeys the exact Chapman–Kolmogorov Markov semigroup law
 `project_markov_lucc(P, s, t₁ + t₂) ≈ project_markov_lucc(P, project_markov_lucc(P, s, t₁), t₂)`
 and exact total-area conservation `sum(s_n) == sum(state0)`.
 """
-function project_markov_lucc(P::AbstractMatrix{<:Real}, state0::AbstractVector{<:Real},
-                             n_steps::Integer)
+function project_markov_lucc(
+        P::AbstractMatrix{<:Real}, state0::AbstractVector{<:Real},
+        n_steps::Integer
+    )
     Pm = _validate_stochastic_matrix(P)
     K = size(Pm, 1)
     length(state0) == K ||
@@ -191,8 +195,10 @@ function project_markov_lucc(P::AbstractMatrix{<:Real}, state0::AbstractVector{<
     return s
 end
 
-function project_markov_lucc(model::MarkovLUCCModel, state0::AbstractVector{<:Real},
-                             n_steps::Integer)
+function project_markov_lucc(
+        model::MarkovLUCCModel, state0::AbstractVector{<:Real},
+        n_steps::Integer
+    )
     return project_markov_lucc(model.transition_matrix, state0, n_steps)
 end
 
@@ -202,9 +208,11 @@ end
 Return the `(n_steps + 1) × K` trajectory matrix whose row `t + 1` holds the projected
 land-cover state vector after `t ∈ 0:n_steps` Markov transitions.
 """
-function project_markov_trajectory(P::AbstractMatrix{<:Real},
-                                   state0::AbstractVector{<:Real},
-                                   n_steps::Integer)
+function project_markov_trajectory(
+        P::AbstractMatrix{<:Real},
+        state0::AbstractVector{<:Real},
+        n_steps::Integer
+    )
     Pm = _validate_stochastic_matrix(P)
     K = size(Pm, 1)
     length(state0) == K ||
@@ -233,8 +241,10 @@ function project_markov_trajectory(P::AbstractMatrix{<:Real},
     return traj
 end
 
-function project_markov_trajectory(model::MarkovLUCCModel, state0::AbstractVector{<:Real},
-                                   n_steps::Integer)
+function project_markov_trajectory(
+        model::MarkovLUCCModel, state0::AbstractVector{<:Real},
+        n_steps::Integer
+    )
     return project_markov_trajectory(model.transition_matrix, state0, n_steps)
 end
 
@@ -272,11 +282,11 @@ struct CLUESResult
 end
 
 function _normalize_suitability(suitability_maps, ny::Int, nx::Int)
-    if suitability_maps isa AbstractArray{<:Real,3}
+    if suitability_maps isa AbstractArray{<:Real, 3}
         size(suitability_maps, 1) == ny && size(suitability_maps, 2) == nx ||
             throw(LUCCError("suitability_maps spatial dims $(size(suitability_maps)[1:2]) != ($ny, $nx)"))
         K = size(suitability_maps, 3)
-        S = Array{Float64,3}(undef, ny, nx, K)
+        S = Array{Float64, 3}(undef, ny, nx, K)
         @inbounds for i in eachindex(S)
             v = Float64(suitability_maps[i])
             isfinite(v) || throw(LUCCError("suitability_maps entries must be finite"))
@@ -286,7 +296,7 @@ function _normalize_suitability(suitability_maps, ny::Int, nx::Int)
     elseif suitability_maps isa AbstractVector
         K = length(suitability_maps)
         K >= 1 || throw(LUCCError("suitability_maps must be non-empty"))
-        S = Array{Float64,3}(undef, ny, nx, K)
+        S = Array{Float64, 3}(undef, ny, nx, K)
         for k in 1:K
             M = suitability_maps[k]
             M isa AbstractMatrix{<:Real} ||
@@ -339,15 +349,17 @@ Arguments:
 - `tol::Real`: maximum relative area error `|A_k - D_k| / N_active` (default `1e-2`).
 - `step_scale::Real`: initial multiplier update step size (default `0.5`).
 """
-function simulate_clues_lucc(initial_map::AbstractMatrix{<:Integer},
-                             suitability_maps,
-                             demand_areas::AbstractVector{<:Real};
-                             classes::Union{Nothing,AbstractVector{<:Integer}}=nothing,
-                             elasticity::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                             transition_allowed::Union{Nothing,AbstractMatrix{Bool}}=nothing,
-                             max_iter::Int=500,
-                             tol::Real=1e-2,
-                             step_scale::Real=0.5)
+function simulate_clues_lucc(
+        initial_map::AbstractMatrix{<:Integer},
+        suitability_maps,
+        demand_areas::AbstractVector{<:Real};
+        classes::Union{Nothing, AbstractVector{<:Integer}} = nothing,
+        elasticity::Union{Nothing, AbstractVector{<:Real}} = nothing,
+        transition_allowed::Union{Nothing, AbstractMatrix{Bool}} = nothing,
+        max_iter::Int = 500,
+        tol::Real = 1.0e-2,
+        step_scale::Real = 0.5
+    )
     ny, nx = size(initial_map)
     (ny >= 1 && nx >= 1) || throw(LUCCError("initial_map must be non-empty"))
     S = _normalize_suitability(suitability_maps, ny, nx)
@@ -362,7 +374,7 @@ function simulate_clues_lucc(initial_map::AbstractMatrix{<:Integer},
         allunique(v) || throw(LUCCError("classes must be distinct"))
         v
     end
-    c2idx = Dict{Int,Int}(c => k for (k, c) in enumerate(cls))
+    c2idx = Dict{Int, Int}(c => k for (k, c) in enumerate(cls))
 
     # Build active cell list and initial class indices (0 = masked inactive)
     init_idx = zeros(Int, ny, nx)
@@ -389,9 +401,9 @@ function simulate_clues_lucc(initial_map::AbstractMatrix{<:Integer},
         throw(LUCCError("demand_areas entries must be finite and >= 0"))
     s_dem = sum(dem)
     s_dem > 0.0 || throw(LUCCError("demand_areas must sum to a positive value"))
-    if N_act > 1 && abs(s_dem - 1.0) <= 1e-6
+    if N_act > 1 && abs(s_dem - 1.0) <= 1.0e-6
         dem .*= N_act
-    elseif abs(s_dem - N_act) > max(1e-3 * N_act, 1.0)
+    elseif abs(s_dem - N_act) > max(1.0e-3 * N_act, 1.0)
         throw(LUCCError("demand_areas sum ($s_dem) must equal active cells ($N_act) or 1.0"))
     end
 
@@ -496,7 +508,7 @@ function simulate_clues_lucc(initial_map::AbstractMatrix{<:Integer},
 
         # Adaptive damping if L1 error oscillates
         if l1_err >= prev_l1
-            lr = max(1e-4, lr * 0.85)
+            lr = max(1.0e-4, lr * 0.85)
         end
         prev_l1 = l1_err
 
@@ -523,8 +535,10 @@ function simulate_clues_lucc(initial_map::AbstractMatrix{<:Integer},
     end
     rel_err = Float64[(best_counts[k] - dem[k]) / N_act for k in 1:K]
 
-    return CLUESResult(out_map, cls, dem, best_counts, rel_err, best_delta, iters_done,
-                       converged, n_changed / N_act)
+    return CLUESResult(
+        out_map, cls, dem, best_counts, rel_err, best_delta, iters_done,
+        converged, n_changed / N_act
+    )
 end
 
 # ==============================================================================
@@ -588,11 +602,13 @@ Arguments:
   as recovered (in `(0, 1]`, default `0.95`).
 - `dt::Real`: sampling time step (`> 0`, default `1.0`).
 """
-function disturbance_recovery_metrics(time_series::AbstractVector{<:Real},
-                                      disturbance_idx::Integer;
-                                      baseline::Union{Nothing,Real}=nothing,
-                                      recovery_fraction::Real=0.95,
-                                      dt::Real=1.0)
+function disturbance_recovery_metrics(
+        time_series::AbstractVector{<:Real},
+        disturbance_idx::Integer;
+        baseline::Union{Nothing, Real} = nothing,
+        recovery_fraction::Real = 0.95,
+        dt::Real = 1.0
+    )
     n = length(time_series)
     n >= 2 || throw(LUCCError("time_series must have at least 2 observations"))
     d_idx = Int(disturbance_idx)
@@ -641,8 +657,10 @@ function disturbance_recovery_metrics(time_series::AbstractVector{<:Real},
     end
 
     if drop == 0.0
-        return RecoveryMetricsResult(y0, y_min, trough_idx, 0.0, res_ratio, 0.0, 0.0, 1.0,
-                                     debt, true)
+        return RecoveryMetricsResult(
+            y0, y_min, trough_idx, 0.0, res_ratio, 0.0, 0.0, 1.0,
+            debt, true
+        )
     end
 
     threshold = y_min + rf * drop
@@ -663,6 +681,8 @@ function disturbance_recovery_metrics(time_series::AbstractVector{<:Real},
     end
     lat = (y[n] - y_min) / drop
 
-    return RecoveryMetricsResult(y0, y_min, trough_idx, drop, res_ratio, rec_time,
-                                 rec_rate, lat, debt, recovered)
+    return RecoveryMetricsResult(
+        y0, y_min, trough_idx, drop, res_ratio, rec_time,
+        rec_rate, lat, debt, recovered
+    )
 end

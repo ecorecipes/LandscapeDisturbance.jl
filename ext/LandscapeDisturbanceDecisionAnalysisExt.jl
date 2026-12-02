@@ -3,14 +3,14 @@ module LandscapeDisturbanceDecisionAnalysisExt
 using DecisionAnalysis: DecisionAnalysis
 using EcologicalInterfaces: NoIntervention, apply_action, outcome, simulate, with_parameters
 using LandscapeDisturbance: DisturbanceManagementProblem, FireLandscape,
-                            WatershedRunoffProblem
+    WatershedRunoffProblem
 using Random: AbstractRNG, Xoshiro
 
 function _normalise_actions(actions)
     if actions isa NamedTuple
-        return Pair{Symbol,Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
     end
-    out = Pair{Symbol,Any}[]
+    out = Pair{Symbol, Any}[]
     for (idx, item) in enumerate(actions)
         if item isa Pair
             push!(out, Symbol(first(item)) => last(item))
@@ -27,26 +27,28 @@ end
 
 function _normalise_scenarios(scenarios, scenario_names)
     if scenarios isa NamedTuple &&
-       !isempty(scenarios) &&
-       all(v -> v isa AbstractVector, values(scenarios))
+            !isempty(scenarios) &&
+            all(v -> v isa AbstractVector, values(scenarios))
         ks = keys(scenarios)
         S = length(first(values(scenarios)))
         snames = scenario_names === nothing ?
-                 Symbol[Symbol(:state_, s) for s in 1:S] :
-                 Symbol[Symbol(x) for x in scenario_names]
+            Symbol[Symbol(:state_, s) for s in 1:S] :
+            Symbol[Symbol(x) for x in scenario_names]
         length(snames) == S ||
             throw(ArgumentError("scenario_names length $(length(snames)) != $S"))
-        draws = [NamedTuple{ks}(Tuple(getproperty(scenarios, k)[s] for k in ks))
-                 for s in 1:S]
-        return Pair{Symbol,NamedTuple}[snames[s] => draws[s] for s in 1:S]
+        draws = [
+            NamedTuple{ks}(Tuple(getproperty(scenarios, k)[s] for k in ks))
+                for s in 1:S
+        ]
+        return Pair{Symbol, NamedTuple}[snames[s] => draws[s] for s in 1:S]
     end
-    out = Pair{Symbol,NamedTuple}[]
+    out = Pair{Symbol, NamedTuple}[]
     for (idx, item) in enumerate(scenarios)
         if item isa Pair
             push!(out, Symbol(first(item)) => last(item))
         elseif item isa NamedTuple
             nm = scenario_names === nothing ? Symbol(:state_, idx) :
-                 Symbol(scenario_names[idx])
+                Symbol(scenario_names[idx])
             push!(out, nm => item)
         else
             throw(ArgumentError("each scenario must be a NamedTuple or `name => NamedTuple` pair"))
@@ -65,25 +67,29 @@ function _default_disturbance_utility(target, cost_weight::Float64)
     end
 end
 
-function _disturbance_decision_problem(prob_or_model,
-                                       actions,
-                                       scenarios;
-                                       weights::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                                       scenario_names::Union{Nothing,AbstractVector}=nothing,
-                                       utility::Union{Symbol,Function}=:auto,
-                                       cost_weight::Real=0.0,
-                                       baseline::Union{Nothing,Symbol,AbstractString}=nothing,
-                                       ignitions=nothing,
-                                       wind_speed::Real=5.0,
-                                       wind_dir::Real=0.0,
-                                       max_time::Real=Inf,
-                                       directions::Int=8,
-                                       rng::AbstractRNG=Xoshiro(1))
+function _disturbance_decision_problem(
+        prob_or_model,
+        actions,
+        scenarios;
+        weights::Union{Nothing, AbstractVector{<:Real}} = nothing,
+        scenario_names::Union{Nothing, AbstractVector} = nothing,
+        utility::Union{Symbol, Function} = :auto,
+        cost_weight::Real = 0.0,
+        baseline::Union{Nothing, Symbol, AbstractString} = nothing,
+        ignitions = nothing,
+        wind_speed::Real = 5.0,
+        wind_dir::Real = 0.0,
+        max_time::Real = Inf,
+        directions::Int = 8,
+        rng::AbstractRNG = Xoshiro(1)
+    )
     prob = if prob_or_model isa DisturbanceManagementProblem
         prob_or_model
     else
-        DisturbanceManagementProblem(prob_or_model; ignitions, wind_speed, wind_dir,
-                                     max_time, directions)
+        DisturbanceManagementProblem(
+            prob_or_model; ignitions, wind_speed, wind_dir,
+            max_time, directions
+        )
     end
 
     act_pairs = _normalise_actions(actions)
@@ -140,7 +146,7 @@ function _disturbance_decision_problem(prob_or_model,
     pt = DecisionAnalysis.PayoffTable(act_names, st_names, Q)
     bel = DecisionAnalysis.FiniteBelief(st_names, w_vec)
     base_sym = baseline === nothing ? nothing : Symbol(baseline)
-    return DecisionAnalysis.DecisionProblem(pt, bel; baseline=base_sym)
+    return DecisionAnalysis.DecisionProblem(pt, bel; baseline = base_sym)
 end
 
 end # module LandscapeDisturbanceDecisionAnalysisExt

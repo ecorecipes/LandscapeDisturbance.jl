@@ -69,103 +69,175 @@ struct FuelModel
     mineral_total::Float64
     mineral_effective::Float64
 
-    function FuelModel(; name::Union{Symbol,AbstractString}=:custom,
-                       code::Integer=0,
-                       load_1h::Real,
-                       load_10h::Real=0.0,
-                       load_100h::Real=0.0,
-                       load_live_herb::Real=0.0,
-                       load_live_woody::Real=0.0,
-                       sav_1h::Real,
-                       sav_10h::Real=358.0,
-                       sav_100h::Real=98.0,
-                       sav_live_herb::Real=4921.0,
-                       sav_live_woody::Real=4921.0,
-                       depth::Real,
-                       moisture_extinction::Real,
-                       heat_content::Real=18622.0,
-                       particle_density::Real=512.5908,
-                       mineral_total::Real=0.0555,
-                       mineral_effective::Real=0.010)
-        loads = (Float64(load_1h), Float64(load_10h), Float64(load_100h),
-                 Float64(load_live_herb), Float64(load_live_woody))
-        savs = (Float64(sav_1h), Float64(sav_10h), Float64(sav_100h),
-                Float64(sav_live_herb), Float64(sav_live_woody))
+    function FuelModel(;
+            name::Union{Symbol, AbstractString} = :custom,
+            code::Integer = 0,
+            load_1h::Real,
+            load_10h::Real = 0.0,
+            load_100h::Real = 0.0,
+            load_live_herb::Real = 0.0,
+            load_live_woody::Real = 0.0,
+            sav_1h::Real,
+            sav_10h::Real = 358.0,
+            sav_100h::Real = 98.0,
+            sav_live_herb::Real = 4921.0,
+            sav_live_woody::Real = 4921.0,
+            depth::Real,
+            moisture_extinction::Real,
+            heat_content::Real = 18622.0,
+            particle_density::Real = 512.5908,
+            mineral_total::Real = 0.0555,
+            mineral_effective::Real = 0.01
+        )
+        loads = (
+            Float64(load_1h), Float64(load_10h), Float64(load_100h),
+            Float64(load_live_herb), Float64(load_live_woody),
+        )
+        savs = (
+            Float64(sav_1h), Float64(sav_10h), Float64(sav_100h),
+            Float64(sav_live_herb), Float64(sav_live_woody),
+        )
         load_names = (:load_1h, :load_10h, :load_100h, :load_live_herb, :load_live_woody)
         sav_names = (:sav_1h, :sav_10h, :sav_100h, :sav_live_herb, :sav_live_woody)
         for i in 1:5
             (isfinite(loads[i]) && loads[i] >= 0.0) ||
-                throw(FuelModelError(load_names[i], loads[i],
-                                     "$(load_names[i]) must be finite and nonnegative"))
+                throw(
+                FuelModelError(
+                    load_names[i], loads[i],
+                    "$(load_names[i]) must be finite and nonnegative"
+                )
+            )
             (isfinite(savs[i]) && savs[i] >= 0.0) ||
-                throw(FuelModelError(sav_names[i], savs[i],
-                                     "$(sav_names[i]) must be finite and nonnegative"))
+                throw(
+                FuelModelError(
+                    sav_names[i], savs[i],
+                    "$(sav_names[i]) must be finite and nonnegative"
+                )
+            )
             if loads[i] > 0.0 && savs[i] <= 0.0
-                throw(FuelModelError(sav_names[i], savs[i],
-                                     "$(sav_names[i]) must be strictly positive when $(load_names[i]) > 0"))
+                throw(
+                    FuelModelError(
+                        sav_names[i], savs[i],
+                        "$(sav_names[i]) must be strictly positive when $(load_names[i]) > 0"
+                    )
+                )
             end
         end
         (loads[1] + loads[2] + loads[3] > 0.0) ||
-            throw(FuelModelError(:load_1h, loads[1],
-                                 "at least one dead fuel class must have positive load"))
+            throw(
+            FuelModelError(
+                :load_1h, loads[1],
+                "at least one dead fuel class must have positive load"
+            )
+        )
         d = Float64(depth)
         (isfinite(d) && d > 0.0) ||
             throw(FuelModelError(:depth, depth, "fuel bed depth must be finite and > 0"))
         mx = Float64(moisture_extinction)
         (isfinite(mx) && mx > 0.0) ||
-            throw(FuelModelError(:moisture_extinction, moisture_extinction,
-                                 "moisture_extinction must be finite and > 0"))
+            throw(
+            FuelModelError(
+                :moisture_extinction, moisture_extinction,
+                "moisture_extinction must be finite and > 0"
+            )
+        )
         hc = Float64(heat_content)
         (isfinite(hc) && hc > 0.0) ||
-            throw(FuelModelError(:heat_content, heat_content,
-                                 "heat_content must be finite and > 0"))
+            throw(
+            FuelModelError(
+                :heat_content, heat_content,
+                "heat_content must be finite and > 0"
+            )
+        )
         rp = Float64(particle_density)
         (isfinite(rp) && rp > 0.0) ||
-            throw(FuelModelError(:particle_density, particle_density,
-                                 "particle_density must be finite and > 0"))
+            throw(
+            FuelModelError(
+                :particle_density, particle_density,
+                "particle_density must be finite and > 0"
+            )
+        )
         st = Float64(mineral_total)
         (isfinite(st) && 0.0 <= st < 1.0) ||
-            throw(FuelModelError(:mineral_total, mineral_total,
-                                 "mineral_total must lie in [0, 1)"))
+            throw(
+            FuelModelError(
+                :mineral_total, mineral_total,
+                "mineral_total must lie in [0, 1)"
+            )
+        )
         se = Float64(mineral_effective)
         (isfinite(se) && 0.0 < se <= 1.0) ||
-            throw(FuelModelError(:mineral_effective, mineral_effective,
-                                 "mineral_effective must lie in (0, 1]"))
-        return new(Symbol(name), Int(code), loads[1], loads[2], loads[3], loads[4],
-                   loads[5], savs[1], savs[2], savs[3], savs[4], savs[5], d, mx, hc, rp, st,
-                   se)
+            throw(
+            FuelModelError(
+                :mineral_effective, mineral_effective,
+                "mineral_effective must lie in (0, 1]"
+            )
+        )
+        return new(
+            Symbol(name), Int(code), loads[1], loads[2], loads[3], loads[4],
+            loads[5], savs[1], savs[2], savs[3], savs[4], savs[5], d, mx, hc, rp, st,
+            se
+        )
     end
 end
 
 # Standard Anderson (1982) GTR-INT-122 13 Fire Behavior Fuel Models (metric SI values
 # matching Anderson 1982 / Rothermel SFM_metric: loads in kg/m^2, SAV in m^-1, depth in m,
 # moisture_extinction as fraction).
-const _ANDERSON_SPECS = ((1, :short_grass, 0.166, 0.0, 0.0, 0.0, 0.0, 11483.0, 0.0, 0.0,
-                          0.0, 0.0, 0.30, 0.12),
-                         (2, :timber_grass_understory, 0.449, 0.225, 0.112, 0.112, 0.0,
-                          9843.0, 358.0, 98.0, 4921.0, 0.0, 0.30, 0.15),
-                         (3, :tall_grass, 0.674, 0.0, 0.0, 0.0, 0.0, 4921.0, 0.0, 0.0, 0.0,
-                          0.0, 0.76, 0.25),
-                         (4, :chaparral, 1.123, 0.898, 0.449, 0.0, 1.123, 6562.0, 358.0,
-                          98.0, 0.0, 4921.0, 1.83, 0.20),
-                         (5, :brush, 0.225, 0.112, 0.0, 0.0, 0.579, 6562.0, 358.0, 98.0,
-                          0.0, 4921.0, 0.61, 0.20),
-                         (6, :dormant_brush, 0.370, 0.618, 0.494, 0.0, 0.0, 5741.0, 358.0,
-                          98.0, 0.0, 0.0, 0.76, 0.25),
-                         (7, :southern_rough, 0.272, 0.469, 0.371, 0.0, 0.091, 5741.0,
-                          358.0, 98.0, 0.0, 4921.0, 0.76, 0.40),
-                         (8, :closed_timber_litter, 0.337, 0.225, 0.561, 0.0, 0.0, 6562.0,
-                          358.0, 98.0, 0.0, 0.0, 0.06, 0.30),
-                         (9, :hardwood_litter, 0.654, 0.093, 0.034, 0.0, 0.0, 8202.0, 358.0,
-                          98.0, 0.0, 0.0, 0.06, 0.25),
-                         (10, :timber_litter_understory, 0.674, 0.449, 1.123, 0.0, 0.449,
-                          6562.0, 358.0, 98.0, 0.0, 4921.0, 0.30, 0.25),
-                         (11, :light_logging_slash, 0.337, 1.010, 1.235, 0.0, 0.0, 4921.0,
-                          358.0, 98.0, 0.0, 0.0, 0.30, 0.15),
-                         (12, :medium_logging_slash, 0.898, 2.144, 3.706, 0.0, 0.0, 4921.0,
-                          358.0, 98.0, 0.0, 0.0, 0.70, 0.20),
-                         (13, :heavy_logging_slash, 1.572, 5.166, 6.289, 0.0, 0.0, 4921.0,
-                          358.0, 98.0, 0.0, 0.0, 0.91, 0.25))
+const _ANDERSON_SPECS = (
+    (
+        1, :short_grass, 0.166, 0.0, 0.0, 0.0, 0.0, 11483.0, 0.0, 0.0,
+        0.0, 0.0, 0.3, 0.12,
+    ),
+    (
+        2, :timber_grass_understory, 0.449, 0.225, 0.112, 0.112, 0.0,
+        9843.0, 358.0, 98.0, 4921.0, 0.0, 0.3, 0.15,
+    ),
+    (
+        3, :tall_grass, 0.674, 0.0, 0.0, 0.0, 0.0, 4921.0, 0.0, 0.0, 0.0,
+        0.0, 0.76, 0.25,
+    ),
+    (
+        4, :chaparral, 1.123, 0.898, 0.449, 0.0, 1.123, 6562.0, 358.0,
+        98.0, 0.0, 4921.0, 1.83, 0.2,
+    ),
+    (
+        5, :brush, 0.225, 0.112, 0.0, 0.0, 0.579, 6562.0, 358.0, 98.0,
+        0.0, 4921.0, 0.61, 0.2,
+    ),
+    (
+        6, :dormant_brush, 0.37, 0.618, 0.494, 0.0, 0.0, 5741.0, 358.0,
+        98.0, 0.0, 0.0, 0.76, 0.25,
+    ),
+    (
+        7, :southern_rough, 0.272, 0.469, 0.371, 0.0, 0.091, 5741.0,
+        358.0, 98.0, 0.0, 4921.0, 0.76, 0.4,
+    ),
+    (
+        8, :closed_timber_litter, 0.337, 0.225, 0.561, 0.0, 0.0, 6562.0,
+        358.0, 98.0, 0.0, 0.0, 0.06, 0.3,
+    ),
+    (
+        9, :hardwood_litter, 0.654, 0.093, 0.034, 0.0, 0.0, 8202.0, 358.0,
+        98.0, 0.0, 0.0, 0.06, 0.25,
+    ),
+    (
+        10, :timber_litter_understory, 0.674, 0.449, 1.123, 0.0, 0.449,
+        6562.0, 358.0, 98.0, 0.0, 4921.0, 0.3, 0.25,
+    ),
+    (
+        11, :light_logging_slash, 0.337, 1.01, 1.235, 0.0, 0.0, 4921.0,
+        358.0, 98.0, 0.0, 0.0, 0.3, 0.15,
+    ),
+    (
+        12, :medium_logging_slash, 0.898, 2.144, 3.706, 0.0, 0.0, 4921.0,
+        358.0, 98.0, 0.0, 0.0, 0.7, 0.2,
+    ),
+    (
+        13, :heavy_logging_slash, 1.572, 5.166, 6.289, 0.0, 0.0, 4921.0,
+        358.0, 98.0, 0.0, 0.0, 0.91, 0.25,
+    ),
+)
 
 """
     anderson_fuel_model(id::Integer) -> FuelModel
@@ -192,12 +264,14 @@ function anderson_fuel_model(id::Integer)
     (1 <= idx <= 13) ||
         throw(FuelModelError(:code, id, "Anderson fuel model id must be in 1..13, got $id"))
     s = _ANDERSON_SPECS[idx]
-    return FuelModel(; name=s[2], code=s[1],
-                     load_1h=s[3], load_10h=s[4], load_100h=s[5],
-                     load_live_herb=s[6], load_live_woody=s[7],
-                     sav_1h=s[8], sav_10h=s[9], sav_100h=s[10],
-                     sav_live_herb=s[11], sav_live_woody=s[12],
-                     depth=s[13], moisture_extinction=s[14])
+    return FuelModel(;
+        name = s[2], code = s[1],
+        load_1h = s[3], load_10h = s[4], load_100h = s[5],
+        load_live_herb = s[6], load_live_woody = s[7],
+        sav_1h = s[8], sav_10h = s[9], sav_100h = s[10],
+        sav_live_herb = s[11], sav_live_woody = s[12],
+        depth = s[13], moisture_extinction = s[14]
+    )
 end
 
 function anderson_fuel_model(name::Symbol)
@@ -214,7 +288,7 @@ Return a dictionary mapping Anderson fuel model codes `1..13` to their [`FuelMod
 specifications.
 """
 function anderson_fuel_models()
-    return Dict{Int,FuelModel}(k => anderson_fuel_model(k) for k in 1:13)
+    return Dict{Int, FuelModel}(k => anderson_fuel_model(k) for k in 1:13)
 end
 
 # ==============================================================================
@@ -293,14 +367,22 @@ function _unpack_dead_moisture(m::Real)
     return (mf, mf, mf)
 end
 
-function _unpack_dead_moisture(m::Union{Tuple{Real,Real,Real},AbstractVector{<:Real}})
+function _unpack_dead_moisture(m::Union{Tuple{Real, Real, Real}, AbstractVector{<:Real}})
     length(m) == 3 ||
-        throw(FuelModelError(:moisture_dead, m,
-                             "moisture_dead vector/tuple must have length 3 (1h, 10h, 100h)"))
+        throw(
+        FuelModelError(
+            :moisture_dead, m,
+            "moisture_dead vector/tuple must have length 3 (1h, 10h, 100h)"
+        )
+    )
     m1, m2, m3 = Float64(m[1]), Float64(m[2]), Float64(m[3])
     (isfinite(m1) && m1 >= 0.0 && isfinite(m2) && m2 >= 0.0 && isfinite(m3) && m3 >= 0.0) ||
-        throw(FuelModelError(:moisture_dead, m,
-                             "all dead moisture entries must be finite and >= 0"))
+        throw(
+        FuelModelError(
+            :moisture_dead, m,
+            "all dead moisture entries must be finite and >= 0"
+        )
+    )
     return (m1, m2, m3)
 end
 
@@ -311,33 +393,47 @@ function _unpack_live_moisture(m::Real)
     return (mf, mf)
 end
 
-function _unpack_live_moisture(m::Union{Tuple{Real,Real},AbstractVector{<:Real}})
+function _unpack_live_moisture(m::Union{Tuple{Real, Real}, AbstractVector{<:Real}})
     length(m) == 2 ||
-        throw(FuelModelError(:moisture_live, m,
-                             "moisture_live vector/tuple must have length 2 (herb, woody)"))
+        throw(
+        FuelModelError(
+            :moisture_live, m,
+            "moisture_live vector/tuple must have length 2 (herb, woody)"
+        )
+    )
     m1, m2 = Float64(m[1]), Float64(m[2])
     (isfinite(m1) && m1 >= 0.0 && isfinite(m2) && m2 >= 0.0) ||
-        throw(FuelModelError(:moisture_live, m,
-                             "all live moisture entries must be finite and >= 0"))
+        throw(
+        FuelModelError(
+            :moisture_live, m,
+            "all live moisture entries must be finite and >= 0"
+        )
+    )
     return (m1, m2)
 end
 
 # Internal kernel returning both the RothermelResult and the wind-factor constants (C, B, E,
 # beta_ratio) needed to invert slope-equivalent wind speed in 2D MTT propagation.
-function _rothermel_core(fuel::FuelModel, m_dead::NTuple{3,Float64},
-                         m_live::NTuple{2,Float64}, wind_ms::Float64, slope_deg::Float64,
-                         wind_limit::Symbol)
+function _rothermel_core(
+        fuel::FuelModel, m_dead::NTuple{3, Float64},
+        m_live::NTuple{2, Float64}, wind_ms::Float64, slope_deg::Float64,
+        wind_limit::Symbol
+    )
     # Convert fuel parameters to Rothermel (1972) / Albini (1976) imperial units
-    w = (fuel.load_1h * _KG_M2_TO_LB_FT2,
-         fuel.load_10h * _KG_M2_TO_LB_FT2,
-         fuel.load_100h * _KG_M2_TO_LB_FT2,
-         fuel.load_live_herb * _KG_M2_TO_LB_FT2,
-         fuel.load_live_woody * _KG_M2_TO_LB_FT2)
-    s = (fuel.sav_1h * _M_INV_TO_FT_INV,
-         fuel.sav_10h * _M_INV_TO_FT_INV,
-         fuel.sav_100h * _M_INV_TO_FT_INV,
-         fuel.sav_live_herb * _M_INV_TO_FT_INV,
-         fuel.sav_live_woody * _M_INV_TO_FT_INV)
+    w = (
+        fuel.load_1h * _KG_M2_TO_LB_FT2,
+        fuel.load_10h * _KG_M2_TO_LB_FT2,
+        fuel.load_100h * _KG_M2_TO_LB_FT2,
+        fuel.load_live_herb * _KG_M2_TO_LB_FT2,
+        fuel.load_live_woody * _KG_M2_TO_LB_FT2,
+    )
+    s = (
+        fuel.sav_1h * _M_INV_TO_FT_INV,
+        fuel.sav_10h * _M_INV_TO_FT_INV,
+        fuel.sav_100h * _M_INV_TO_FT_INV,
+        fuel.sav_live_herb * _M_INV_TO_FT_INV,
+        fuel.sav_live_woody * _M_INV_TO_FT_INV,
+    )
     m = (m_dead[1], m_dead[2], m_dead[3], m_live[1], m_live[2])
     delta = fuel.depth * _M_TO_FT
     mx_d = fuel.moisture_extinction
@@ -359,20 +455,24 @@ function _rothermel_core(fuel::FuelModel, m_dead::NTuple{3,Float64},
 
     f_d = A_d / A_t
     f_l = A_l / A_t
-    f = (A_d > 0.0 ? A1 / A_d : 0.0,
-         A_d > 0.0 ? A2 / A_d : 0.0,
-         A_d > 0.0 ? A3 / A_d : 0.0,
-         A_l > 0.0 ? A4 / A_l : 0.0,
-         A_l > 0.0 ? A5 / A_l : 0.0)
+    f = (
+        A_d > 0.0 ? A1 / A_d : 0.0,
+        A_d > 0.0 ? A2 / A_d : 0.0,
+        A_d > 0.0 ? A3 / A_d : 0.0,
+        A_l > 0.0 ? A4 / A_l : 0.0,
+        A_l > 0.0 ? A5 / A_l : 0.0,
+    )
 
     # Albini (1976) size-class bin grouping weights g_i for net fuel loading
     st_fac = 1.0 - fuel.mineral_total
     wn = (w[1] * st_fac, w[2] * st_fac, w[3] * st_fac, w[4] * st_fac, w[5] * st_fac)
-    bins = (s[1] > 0.0 ? _albini_sav_bin(s[1]) : 0,
-            s[2] > 0.0 ? _albini_sav_bin(s[2]) : 0,
-            s[3] > 0.0 ? _albini_sav_bin(s[3]) : 0,
-            s[4] > 0.0 ? _albini_sav_bin(s[4]) : 0,
-            s[5] > 0.0 ? _albini_sav_bin(s[5]) : 0)
+    bins = (
+        s[1] > 0.0 ? _albini_sav_bin(s[1]) : 0,
+        s[2] > 0.0 ? _albini_sav_bin(s[2]) : 0,
+        s[3] > 0.0 ? _albini_sav_bin(s[3]) : 0,
+        s[4] > 0.0 ? _albini_sav_bin(s[4]) : 0,
+        s[5] > 0.0 ? _albini_sav_bin(s[5]) : 0,
+    )
 
     W_d = 0.0
     for i in 1:3
@@ -504,11 +604,13 @@ function _rothermel_core(fuel::FuelModel, m_dead::NTuple{3,Float64},
     byram_I = heat_per_area * ros_m_s
     flame_L = byram_I > 0.0 ? (0.0775 * (byram_I^0.46)) : 0.0
 
-    res = RothermelResult(ros_m_min, ros_m_s, IR_kwm2, IRd_kwm2, IRl_kwm2, byram_I,
-                          flame_L, heat_per_area, tau_r, xi, heat_source_kwm2,
-                          heat_sink_kjm3, phi_w, phi_s, sig / _M_INV_TO_FT_INV,
-                          rho_b * _LB_FT3_TO_KG_M3, beta, beta_ratio, mx_l,
-                          u_eff / _MS_TO_FT_MIN)
+    res = RothermelResult(
+        ros_m_min, ros_m_s, IR_kwm2, IRd_kwm2, IRl_kwm2, byram_I,
+        flame_L, heat_per_area, tau_r, xi, heat_source_kwm2,
+        heat_sink_kjm3, phi_w, phi_s, sig / _M_INV_TO_FT_INV,
+        rho_b * _LB_FT3_TO_KG_M3, beta, beta_ratio, mx_l,
+        u_eff / _MS_TO_FT_MIN
+    )
     wind_coeff = C_w * (beta_ratio^(-E_w))
     return res, wind_coeff, B_w
 end
@@ -534,19 +636,29 @@ Arguments:
 - `wind_limit::Symbol`: `:none` (default, per Andrews et al. 2013 and R `Rothermel`),
   `:rothermel1972` (`U_eff <= 0.9 I_R`), or `:andrews2013` (`U_eff <= 96.8 I_R^(1/3)`).
 """
-function rothermel_spread(fuel::FuelModel, moisture_dead, moisture_live,
-                          wind_midflame::Real, slope_deg::Real;
-                          wind_limit::Symbol=:none)
+function rothermel_spread(
+        fuel::FuelModel, moisture_dead, moisture_live,
+        wind_midflame::Real, slope_deg::Real;
+        wind_limit::Symbol = :none
+    )
     md = _unpack_dead_moisture(moisture_dead)
     ml = _unpack_live_moisture(moisture_live)
     u = Float64(wind_midflame)
     (isfinite(u) && u >= 0.0) ||
-        throw(FuelModelError(:wind_midflame, wind_midflame,
-                             "wind_midflame must be finite and >= 0"))
+        throw(
+        FuelModelError(
+            :wind_midflame, wind_midflame,
+            "wind_midflame must be finite and >= 0"
+        )
+    )
     sl = Float64(slope_deg)
     (isfinite(sl) && -90.0 < sl < 90.0) ||
-        throw(FuelModelError(:slope_deg, slope_deg,
-                             "slope_deg must be finite and lie in (-90, 90)"))
+        throw(
+        FuelModelError(
+            :slope_deg, slope_deg,
+            "slope_deg must be finite and lie in (-90, 90)"
+        )
+    )
     res, _, _ = _rothermel_core(fuel, md, ml, u, sl, wind_limit)
     return res
 end
@@ -580,8 +692,10 @@ R(\\theta) = R_{\\mathrm{head}} \\frac{1 - e}{1 - e \\cos(\\text{heading} - \\te
 At `U_eff == 0`, `LB == 1`, `e == 0`, and spread is isotropic (`R == R_head`); downwind
 (`θ == 0`) equals `R_head`; upwind (`θ == π`) equals `R_head / HB`.
 """
-function elliptical_fire_ros(R_head::Real, U_eff::Real, heading_rad::Real,
-                             wind_dir_rad::Real; max_lb::Real=8.0)
+function elliptical_fire_ros(
+        R_head::Real, U_eff::Real, heading_rad::Real,
+        wind_dir_rad::Real; max_lb::Real = 8.0
+    )
     rh = Float64(R_head)
     (isfinite(rh) && rh >= 0.0) ||
         throw(ArgumentError("R_head must be finite and >= 0, got $R_head"))
@@ -630,39 +744,49 @@ Grid orientation: row `1` is North, row `ny` is South, column `1` is West, colum
 """
 struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
     fuel_ids::Matrix{Int}
-    fuel_catalog::Dict{Int,FuelModel}
+    fuel_catalog::Dict{Int, FuelModel}
     elevation::Matrix{Float64}
     moisture_dead::Matrix{Float64}
     moisture_live::Matrix{Float64}
     fuel_break::BitMatrix
     dx::Float64
     dy::Float64
-    origin::Tuple{Float64,Float64}
-    crs::Union{Nothing,String}
+    origin::Tuple{Float64, Float64}
+    crs::Union{Nothing, String}
 
-    function FireLandscape(fuel_ids::AbstractMatrix{<:Integer};
-                           elevation::Union{Nothing,AbstractMatrix{<:Real}}=nothing,
-                           moisture_dead::Union{Real,AbstractMatrix{<:Real}}=0.06,
-                           moisture_live::Union{Real,AbstractMatrix{<:Real}}=1.0,
-                           fuel_break::Union{Nothing,AbstractMatrix{Bool}}=nothing,
-                           fuel_catalog::AbstractDict{<:Integer,FuelModel}=anderson_fuel_models(),
-                           cell_size::Real=30.0,
-                           dx::Real=cell_size,
-                           dy::Real=cell_size,
-                           origin::Tuple{<:Real,<:Real}=(0.0, 0.0),
-                           crs::Union{Nothing,AbstractString}=nothing)
+    function FireLandscape(
+            fuel_ids::AbstractMatrix{<:Integer};
+            elevation::Union{Nothing, AbstractMatrix{<:Real}} = nothing,
+            moisture_dead::Union{Real, AbstractMatrix{<:Real}} = 0.06,
+            moisture_live::Union{Real, AbstractMatrix{<:Real}} = 1.0,
+            fuel_break::Union{Nothing, AbstractMatrix{Bool}} = nothing,
+            fuel_catalog::AbstractDict{<:Integer, FuelModel} = anderson_fuel_models(),
+            cell_size::Real = 30.0,
+            dx::Real = cell_size,
+            dy::Real = cell_size,
+            origin::Tuple{<:Real, <:Real} = (0.0, 0.0),
+            crs::Union{Nothing, AbstractString} = nothing
+        )
         ny, nx = size(fuel_ids)
         (ny >= 1 && nx >= 1) ||
-            throw(FuelModelError(:fuel_ids, size(fuel_ids),
-                                 "fuel_ids matrix must be non-empty"))
+            throw(
+            FuelModelError(
+                :fuel_ids, size(fuel_ids),
+                "fuel_ids matrix must be non-empty"
+            )
+        )
         fids = Matrix{Int}(undef, ny, nx)
-        cat = Dict{Int,FuelModel}(Int(k) => v for (k, v) in pairs(fuel_catalog))
+        cat = Dict{Int, FuelModel}(Int(k) => v for (k, v) in pairs(fuel_catalog))
         fb = if fuel_break === nothing
             falses(ny, nx)
         else
             size(fuel_break) == (ny, nx) ||
-                throw(FuelModelError(:fuel_break, size(fuel_break),
-                                     "fuel_break size must match fuel_ids ($ny, $nx)"))
+                throw(
+                FuelModelError(
+                    :fuel_break, size(fuel_break),
+                    "fuel_break size must match fuel_ids ($ny, $nx)"
+                )
+            )
             BitMatrix(fuel_break)
         end
         @inbounds for c in 1:nx, r in 1:ny
@@ -672,8 +796,12 @@ struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
                 fb[r, c] = true
             else
                 haskey(cat, id) ||
-                    throw(FuelModelError(:fuel_ids, id,
-                                         "fuel code $id at ($r, $c) not found in fuel_catalog"))
+                    throw(
+                    FuelModelError(
+                        :fuel_ids, id,
+                        "fuel code $id at ($r, $c) not found in fuel_catalog"
+                    )
+                )
                 fids[r, c] = id
             end
         end
@@ -681,8 +809,12 @@ struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
             zeros(Float64, ny, nx)
         else
             size(elevation) == (ny, nx) ||
-                throw(FuelModelError(:elevation, size(elevation),
-                                     "elevation size must match fuel_ids ($ny, $nx)"))
+                throw(
+                FuelModelError(
+                    :elevation, size(elevation),
+                    "elevation size must match fuel_ids ($ny, $nx)"
+                )
+            )
             E = Matrix{Float64}(undef, ny, nx)
             @inbounds for i in eachindex(E)
                 v = Float64(elevation[i])
@@ -695,19 +827,31 @@ struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
         md = if moisture_dead isa Real
             v = Float64(moisture_dead)
             (isfinite(v) && v >= 0.0) ||
-                throw(FuelModelError(:moisture_dead, v,
-                                     "moisture_dead must be finite and >= 0"))
+                throw(
+                FuelModelError(
+                    :moisture_dead, v,
+                    "moisture_dead must be finite and >= 0"
+                )
+            )
             fill(v, ny, nx)
         else
             size(moisture_dead) == (ny, nx) ||
-                throw(FuelModelError(:moisture_dead, size(moisture_dead),
-                                     "moisture_dead size must match fuel_ids ($ny, $nx)"))
+                throw(
+                FuelModelError(
+                    :moisture_dead, size(moisture_dead),
+                    "moisture_dead size must match fuel_ids ($ny, $nx)"
+                )
+            )
             M = Matrix{Float64}(undef, ny, nx)
             @inbounds for i in eachindex(M)
                 v = Float64(moisture_dead[i])
                 (isfinite(v) && v >= 0.0) ||
-                    throw(FuelModelError(:moisture_dead, v,
-                                         "moisture_dead entries must be finite and >= 0"))
+                    throw(
+                    FuelModelError(
+                        :moisture_dead, v,
+                        "moisture_dead entries must be finite and >= 0"
+                    )
+                )
                 M[i] = v
             end
             M
@@ -715,19 +859,31 @@ struct FireLandscape <: EcologicalInterfaces.AbstractSpatialDomain
         ml = if moisture_live isa Real
             v = Float64(moisture_live)
             (isfinite(v) && v >= 0.0) ||
-                throw(FuelModelError(:moisture_live, v,
-                                     "moisture_live must be finite and >= 0"))
+                throw(
+                FuelModelError(
+                    :moisture_live, v,
+                    "moisture_live must be finite and >= 0"
+                )
+            )
             fill(v, ny, nx)
         else
             size(moisture_live) == (ny, nx) ||
-                throw(FuelModelError(:moisture_live, size(moisture_live),
-                                     "moisture_live size must match fuel_ids ($ny, $nx)"))
+                throw(
+                FuelModelError(
+                    :moisture_live, size(moisture_live),
+                    "moisture_live size must match fuel_ids ($ny, $nx)"
+                )
+            )
             M = Matrix{Float64}(undef, ny, nx)
             @inbounds for i in eachindex(M)
                 v = Float64(moisture_live[i])
                 (isfinite(v) && v >= 0.0) ||
-                    throw(FuelModelError(:moisture_live, v,
-                                         "moisture_live entries must be finite and >= 0"))
+                    throw(
+                    FuelModelError(
+                        :moisture_live, v,
+                        "moisture_live entries must be finite and >= 0"
+                    )
+                )
                 M[i] = v
             end
             M
@@ -751,20 +907,20 @@ Base.size(fl::FireLandscape) = size(fl.fuel_ids)
 Base.size(fl::FireLandscape, d::Integer) = size(fl.fuel_ids, d)
 
 EcologicalInterfaces.spatial_crs(fl::FireLandscape) = fl.crs
-EcologicalInterfaces.spatial_resolution(fl::FireLandscape) = (; dx=fl.dx, dy=fl.dy)
+EcologicalInterfaces.spatial_resolution(fl::FireLandscape) = (; dx = fl.dx, dy = fl.dy)
 function EcologicalInterfaces.spatial_extent(fl::FireLandscape)
     ny, nx = size(fl.fuel_ids)
     ox, oy = fl.origin
-    return (; xmin=ox, xmax=ox + nx * fl.dx, ymin=oy, ymax=oy + ny * fl.dy)
+    return (; xmin = ox, xmax = ox + nx * fl.dx, ymin = oy, ymax = oy + ny * fl.dy)
 end
 
 EcologicalInterfaces.spatial_orientation(::FireLandscape) = :north_up
 
 function Base.:(==)(a::FireLandscape, b::FireLandscape)
     return a.fuel_ids == b.fuel_ids && a.fuel_catalog == b.fuel_catalog &&
-           a.elevation == b.elevation && a.moisture_dead == b.moisture_dead &&
-           a.moisture_live == b.moisture_live && a.fuel_break == b.fuel_break &&
-           a.dx == b.dx && a.dy == b.dy && a.origin == b.origin && a.crs == b.crs
+        a.elevation == b.elevation && a.moisture_dead == b.moisture_dead &&
+        a.moisture_live == b.moisture_live && a.fuel_break == b.fuel_break &&
+        a.dx == b.dx && a.dy == b.dy && a.origin == b.origin && a.crs == b.crs
 end
 
 """
@@ -787,7 +943,7 @@ function coarsen_fire_landscape(fl::FireLandscape, factor::Integer)
     md_c = zeros(Float64, ny_c, nx_c)
     ml_c = zeros(Float64, ny_c, nx_c)
     fb_c = falses(ny_c, nx_c)
-    counts = Dict{Int,Int}()
+    counts = Dict{Int, Int}()
     for cc in 1:nx_c, rc in 1:ny_c
         r1 = (rc - 1) * f + 1
         r2 = min(ny, rc * f)
@@ -829,9 +985,11 @@ function coarsen_fire_landscape(fl::FireLandscape, factor::Integer)
             fb_c[rc, cc] = false
         end
     end
-    return FireLandscape(fids_c; elevation=elev_c, moisture_dead=md_c, moisture_live=ml_c,
-                         fuel_break=fb_c, fuel_catalog=fl.fuel_catalog,
-                         dx=fl.dx * f, dy=fl.dy * f, origin=fl.origin, crs=fl.crs)
+    return FireLandscape(
+        fids_c; elevation = elev_c, moisture_dead = md_c, moisture_live = ml_c,
+        fuel_break = fb_c, fuel_catalog = fl.fuel_catalog,
+        dx = fl.dx * f, dy = fl.dy * f, origin = fl.origin, crs = fl.crs
+    )
 end
 
 """
@@ -868,7 +1026,7 @@ struct FireArrivalResult
     flame_length::Matrix{Float64}
     ros_map::Matrix{Float64}
     burn_severity::Matrix{Float64}
-    ignitions::Vector{Tuple{Int,Int}}
+    ignitions::Vector{Tuple{Int, Int}}
     max_time::Float64
     dx::Float64
     dy::Float64
@@ -910,8 +1068,10 @@ end
 
 # 8-neighbor and 16-neighbor (Finney 2002 knight's-move) stencils
 const _OFFSETS_8 = ((0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1))
-const _OFFSETS_16 = ((0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1),
-                     (-1, 2), (-2, 1), (-2, -1), (-1, -2), (1, -2), (2, -1), (2, 1), (1, 2))
+const _OFFSETS_16 = (
+    (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1),
+    (-1, 2), (-2, 1), (-2, -1), (-1, -2), (1, -2), (2, -1), (2, 1), (1, 2),
+)
 
 @inline function _knight_blocked(fb::BitMatrix, r::Int, c::Int, dr::Int, dc::Int)
     if abs(dr) == 2
@@ -949,15 +1109,17 @@ Arguments:
 - `wind_limit::Symbol`: Rothermel wind limit mode (`:none`, `:rothermel1972`, `:andrews2013`).
 - `max_lb::Real`: upper clamp on elliptical length-to-breadth ratio (default `8.0`).
 """
-function simulate_fire_arrival(landscape::FireLandscape, ignitions;
-                               wind_speed::Real=5.0,
-                               wind_dir::Real=0.0,
-                               moisture_dead::Union{Nothing,Real,AbstractMatrix{<:Real}}=nothing,
-                               moisture_live::Union{Nothing,Real,AbstractMatrix{<:Real}}=nothing,
-                               max_time::Real=Inf,
-                               directions::Int=8,
-                               wind_limit::Symbol=:none,
-                               max_lb::Real=8.0)
+function simulate_fire_arrival(
+        landscape::FireLandscape, ignitions;
+        wind_speed::Real = 5.0,
+        wind_dir::Real = 0.0,
+        moisture_dead::Union{Nothing, Real, AbstractMatrix{<:Real}} = nothing,
+        moisture_live::Union{Nothing, Real, AbstractMatrix{<:Real}} = nothing,
+        max_time::Real = Inf,
+        directions::Int = 8,
+        wind_limit::Symbol = :none,
+        max_lb::Real = 8.0
+    )
     ny, nx = size(landscape.fuel_ids)
     N = ny * nx
     u_wind = Float64(wind_speed)
@@ -972,32 +1134,44 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
         throw(ArgumentError("directions must be 8 or 16, got $directions"))
 
     # Resolve ignition coordinates
-    ign_list = if ignitions isa Tuple{Integer,Integer} || ignitions isa Integer ||
-                  ignitions isa CartesianIndex{2}
-        Tuple{Int,Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
+    ign_list = if ignitions isa Tuple{Integer, Integer} || ignitions isa Integer ||
+            ignitions isa CartesianIndex{2}
+        Tuple{Int, Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
     else
-        out = Tuple{Int,Int}[]
+        out = Tuple{Int, Int}[]
         for item in ignitions
             push!(out, _resolve_cell_coord(item, ny, nx, :ignitions))
         end
         out
     end
     isempty(ign_list) &&
-        throw(FuelModelError(:ignitions, ignitions,
-                             "at least one ignition cell is required"))
+        throw(
+        FuelModelError(
+            :ignitions, ignitions,
+            "at least one ignition cell is required"
+        )
+    )
 
     md_mat = if moisture_dead === nothing
         landscape.moisture_dead
     elseif moisture_dead isa Real
         v = Float64(moisture_dead)
         (isfinite(v) && v >= 0.0) ||
-            throw(FuelModelError(:moisture_dead, v,
-                                 "moisture_dead must be finite and >= 0"))
+            throw(
+            FuelModelError(
+                :moisture_dead, v,
+                "moisture_dead must be finite and >= 0"
+            )
+        )
         fill(v, ny, nx)
     else
         size(moisture_dead) == (ny, nx) ||
-            throw(FuelModelError(:moisture_dead, size(moisture_dead),
-                                 "moisture_dead size must match landscape ($ny, $nx)"))
+            throw(
+            FuelModelError(
+                :moisture_dead, size(moisture_dead),
+                "moisture_dead size must match landscape ($ny, $nx)"
+            )
+        )
         Float64.(moisture_dead)
     end
     ml_mat = if moisture_live === nothing
@@ -1005,13 +1179,21 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
     elseif moisture_live isa Real
         v = Float64(moisture_live)
         (isfinite(v) && v >= 0.0) ||
-            throw(FuelModelError(:moisture_live, v,
-                                 "moisture_live must be finite and >= 0"))
+            throw(
+            FuelModelError(
+                :moisture_live, v,
+                "moisture_live must be finite and >= 0"
+            )
+        )
         fill(v, ny, nx)
     else
         size(moisture_live) == (ny, nx) ||
-            throw(FuelModelError(:moisture_live, size(moisture_live),
-                                 "moisture_live size must match landscape ($ny, $nx)"))
+            throw(
+            FuelModelError(
+                :moisture_live, size(moisture_live),
+                "moisture_live size must match landscape ($ny, $nx)"
+            )
+        )
         Float64.(moisture_live)
     end
 
@@ -1032,10 +1214,12 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
         gy = dzdy[r, c]
         grad = hypot(gx, gy)
         slope_deg = grad > 0.0 ? atand(grad) : 0.0
-        res, wind_coeff, B_w = _rothermel_core(fuel,
-                                               (md_mat[r, c], md_mat[r, c], md_mat[r, c]),
-                                               (ml_mat[r, c], ml_mat[r, c]),
-                                               u_wind, slope_deg, wind_limit)
+        res, wind_coeff, B_w = _rothermel_core(
+            fuel,
+            (md_mat[r, c], md_mat[r, c], md_mat[r, c]),
+            (ml_mat[r, c], ml_mat[r, c]),
+            u_wind, slope_deg, wind_limit
+        )
         res.ros <= 0.0 && continue
         r0 = res.ros / (1.0 + res.wind_factor + res.slope_factor)
         # Vector sum of wind factor (along wind_dir) and slope factor (along upslope grad)
@@ -1048,7 +1232,7 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
         dir_max_cell[r, c] = phi_eff > 0.0 ? atan(phi_y, phi_x) : wdir
         # Invert wind factor to obtain equivalent effective wind speed (m/s)
         u_eff_ftmin = (phi_eff > 0.0 && wind_coeff > 0.0) ?
-                      ((phi_eff / wind_coeff)^(1.0 / B_w)) : 0.0
+            ((phi_eff / wind_coeff)^(1.0 / B_w)) : 0.0
         u_eff_cell[r, c] = u_eff_ftmin / _MS_TO_FT_MIN
         hpa_cell[r, c] = res.heat_per_unit_area
     end
@@ -1072,7 +1256,7 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
     intensity = zeros(Float64, ny, nx)
     flame = zeros(Float64, ny, nx)
     visited = falses(ny, nx)
-    heap = _MinHeap{Float64,Int}()
+    heap = _MinHeap{Float64, Int}()
     lin = LinearIndices((ny, nx))
     cart = CartesianIndices((ny, nx))
 
@@ -1114,9 +1298,11 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
             rmax_v > 0.0 || continue
 
             hd = step_head[k]
-            rv_u = elliptical_fire_ros(rmax_u, ueff_u, hd, dmax_u; max_lb=max_lb)
-            rv_v = elliptical_fire_ros(rmax_v, u_eff_cell[rv, cv], hd,
-                                       dir_max_cell[rv, cv]; max_lb=max_lb)
+            rv_u = elliptical_fire_ros(rmax_u, ueff_u, hd, dmax_u; max_lb = max_lb)
+            rv_v = elliptical_fire_ros(
+                rmax_v, u_eff_cell[rv, cv], hd,
+                dir_max_cell[rv, cv]; max_lb = max_lb
+            )
             (rv_u > 0.0 && rv_v > 0.0) || continue
 
             half_d = 0.5 * step_dist[k]
@@ -1153,9 +1339,11 @@ function simulate_fire_arrival(landscape::FireLandscape, ignitions;
     perim = _mask_perimeter(burned, landscape.dx, landscape.dy)
     mean_ib = n_burned > 0 ? (sum_ib / n_burned) : 0.0
 
-    return FireArrivalResult(arrival, burned, intensity, flame, ros_arr, severity, ign_list,
-                             mt, landscape.dx, landscape.dy, burned_area, perim, mean_ib,
-                             max_ib)
+    return FireArrivalResult(
+        arrival, burned, intensity, flame, ros_arr, severity, ign_list,
+        mt, landscape.dx, landscape.dy, burned_area, perim, mean_ib,
+        max_ib
+    )
 end
 
 """
@@ -1177,7 +1365,7 @@ struct StochasticFireResult
     n_spotted::Int
     burned_area::Float64
     perimeter::Float64
-    ignitions::Vector{Tuple{Int,Int}}
+    ignitions::Vector{Tuple{Int, Int}}
 end
 
 """
@@ -1192,16 +1380,18 @@ Rothermel fuel-flammability scaling, and optional downwind ember spotting.
 
 All randomness is drawn deterministically from `rng` (default `Random.Xoshiro(1)`).
 """
-function simulate_stochastic_fire(landscape::FireLandscape, ignitions;
-                                  wind_speed::Real=5.0,
-                                  wind_dir::Real=0.0,
-                                  max_steps::Integer=100,
-                                  base_prob::Real=0.35,
-                                  wind_bias::Real=0.15,
-                                  slope_bias::Real=0.4,
-                                  spot_prob::Real=0.0,
-                                  spot_mean_dist::Real=3.0,
-                                  rng::AbstractRNG=Xoshiro(1))
+function simulate_stochastic_fire(
+        landscape::FireLandscape, ignitions;
+        wind_speed::Real = 5.0,
+        wind_dir::Real = 0.0,
+        max_steps::Integer = 100,
+        base_prob::Real = 0.35,
+        wind_bias::Real = 0.15,
+        slope_bias::Real = 0.4,
+        spot_prob::Real = 0.0,
+        spot_mean_dist::Real = 3.0,
+        rng::AbstractRNG = Xoshiro(1)
+    )
     ny, nx = size(landscape.fuel_ids)
     u_wind = Float64(wind_speed)
     (isfinite(u_wind) && u_wind >= 0.0) ||
@@ -1222,33 +1412,39 @@ function simulate_stochastic_fire(landscape::FireLandscape, ignitions;
     (isfinite(smd) && smd > 0.0) ||
         throw(ArgumentError("spot_mean_dist must be finite and > 0, got $spot_mean_dist"))
 
-    ign_list = if ignitions isa Tuple{Integer,Integer} || ignitions isa Integer ||
-                  ignitions isa CartesianIndex{2}
-        Tuple{Int,Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
+    ign_list = if ignitions isa Tuple{Integer, Integer} || ignitions isa Integer ||
+            ignitions isa CartesianIndex{2}
+        Tuple{Int, Int}[_resolve_cell_coord(ignitions, ny, nx, :ignitions)]
     else
-        out = Tuple{Int,Int}[]
+        out = Tuple{Int, Int}[]
         for item in ignitions
             push!(out, _resolve_cell_coord(item, ny, nx, :ignitions))
         end
         out
     end
     isempty(ign_list) &&
-        throw(FuelModelError(:ignitions, ignitions,
-                             "at least one ignition cell is required"))
+        throw(
+        FuelModelError(
+            :ignitions, ignitions,
+            "at least one ignition cell is required"
+        )
+    )
 
     # Fuel flammability factor per cell from Rothermel zero-wind base ROS (scaled to [0, 2])
     flam = zeros(Float64, ny, nx)
     for c in 1:nx, r in 1:ny
         (landscape.fuel_break[r, c] || landscape.fuel_ids[r, c] == 0) && continue
         fuel = landscape.fuel_catalog[landscape.fuel_ids[r, c]]
-        r_base = rothermel_spread(fuel, landscape.moisture_dead[r, c],
-                                  landscape.moisture_live[r, c], 0.0, 0.0).ros
+        r_base = rothermel_spread(
+            fuel, landscape.moisture_dead[r, c],
+            landscape.moisture_live[r, c], 0.0, 0.0
+        ).ros
         flam[r, c] = clamp(r_base / (r_base + 1.0) * 2.0, 0.0, 2.0)
     end
 
     burned = falses(ny, nx)
     burn_step = zeros(Int, ny, nx)
-    active = Tuple{Int,Int}[]
+    active = Tuple{Int, Int}[]
     for (r, c) in ign_list
         (landscape.fuel_break[r, c] || landscape.fuel_ids[r, c] == 0) && continue
         if !burned[r, c] && flam[r, c] > 0.0
@@ -1265,7 +1461,7 @@ function simulate_stochastic_fire(landscape::FireLandscape, ignitions;
 
     for step in 2:(msteps + 1)
         isempty(active) && break
-        next_active = Tuple{Int,Int}[]
+        next_active = Tuple{Int, Int}[]
         for (ru, cu) in active
             zu = landscape.elevation[ru, cu]
             for (dr, dc) in _OFFSETS_8
@@ -1298,8 +1494,8 @@ function simulate_stochastic_fire(landscape::FireLandscape, ignitions;
                 rv = round(Int, ru - d_cells * sin(ang))
                 cv = round(Int, cu + d_cells * cos(ang))
                 if 1 <= rv <= ny && 1 <= cv <= nx && !burned[rv, cv] &&
-                   !landscape.fuel_break[rv, cv] && landscape.fuel_ids[rv, cv] > 0 &&
-                   flam[rv, cv] > 0.0
+                        !landscape.fuel_break[rv, cv] && landscape.fuel_ids[rv, cv] > 0 &&
+                        flam[rv, cv] > 0.0
                     burned[rv, cv] = true
                     burn_step[rv, cv] = step
                     n_spotted += 1
@@ -1329,19 +1525,23 @@ times everywhere and never increases burned area.
 """
 function apply_fuel_break(landscape::FireLandscape, mask_or_cells)
     ny, nx = size(landscape.fuel_ids)
-    bm = _resolve_cell_mask(mask_or_cells, ny, nx,
-                            msg -> FuelModelError(:fuel_break, mask_or_cells, msg))
+    bm = _resolve_cell_mask(
+        mask_or_cells, ny, nx,
+        msg -> FuelModelError(:fuel_break, mask_or_cells, msg)
+    )
     new_fb = landscape.fuel_break .| bm
     new_fids = copy(landscape.fuel_ids)
     @inbounds for i in eachindex(new_fids)
         new_fb[i] && (new_fids[i] = 0)
     end
-    return FireLandscape(new_fids; elevation=landscape.elevation,
-                         moisture_dead=landscape.moisture_dead,
-                         moisture_live=landscape.moisture_live,
-                         fuel_break=new_fb, fuel_catalog=landscape.fuel_catalog,
-                         dx=landscape.dx, dy=landscape.dy, origin=landscape.origin,
-                         crs=landscape.crs)
+    return FireLandscape(
+        new_fids; elevation = landscape.elevation,
+        moisture_dead = landscape.moisture_dead,
+        moisture_live = landscape.moisture_live,
+        fuel_break = new_fb, fuel_catalog = landscape.fuel_catalog,
+        dx = landscape.dx, dy = landscape.dy, origin = landscape.origin,
+        crs = landscape.crs
+    )
 end
 
 """
@@ -1363,14 +1563,18 @@ Two treatment modes are supported:
    or Anderson code `1..13`) or a custom `target_fuel::FuelModel` to reclassify treated
    cells directly.
 """
-function apply_prescribed_burn(landscape::FireLandscape, mask_or_cells;
-                               fuel_id::Union{Nothing,Integer}=nothing,
-                               target_fuel::Union{Nothing,FuelModel}=nothing,
-                               load_multiplier::Real=0.4,
-                               depth_multiplier::Real=load_multiplier)
+function apply_prescribed_burn(
+        landscape::FireLandscape, mask_or_cells;
+        fuel_id::Union{Nothing, Integer} = nothing,
+        target_fuel::Union{Nothing, FuelModel} = nothing,
+        load_multiplier::Real = 0.4,
+        depth_multiplier::Real = load_multiplier
+    )
     ny, nx = size(landscape.fuel_ids)
-    bm = _resolve_cell_mask(mask_or_cells, ny, nx,
-                            msg -> FuelModelError(:prescribed_burn, mask_or_cells, msg))
+    bm = _resolve_cell_mask(
+        mask_or_cells, ny, nx,
+        msg -> FuelModelError(:prescribed_burn, mask_or_cells, msg)
+    )
     new_fids = copy(landscape.fuel_ids)
     new_cat = copy(landscape.fuel_catalog)
 
@@ -1386,8 +1590,12 @@ function apply_prescribed_burn(landscape::FireLandscape, mask_or_cells;
         fid = Int(fuel_id)
         if !haskey(new_cat, fid)
             (1 <= fid <= 13) ||
-                throw(FuelModelError(:fuel_id, fuel_id,
-                                     "fuel_id $fid not in fuel_catalog and not an Anderson model 1..13"))
+                throw(
+                FuelModelError(
+                    :fuel_id, fuel_id,
+                    "fuel_id $fid not in fuel_catalog and not an Anderson model 1..13"
+                )
+            )
             new_cat[fid] = anderson_fuel_model(fid)
         end
         @inbounds for i in eachindex(new_fids)
@@ -1399,36 +1607,46 @@ function apply_prescribed_burn(landscape::FireLandscape, mask_or_cells;
         lm = Float64(load_multiplier)
         dm = Float64(depth_multiplier)
         (isfinite(lm) && 0.0 < lm <= 1.0) ||
-            throw(FuelModelError(:load_multiplier, load_multiplier,
-                                 "load_multiplier must lie in (0, 1]"))
+            throw(
+            FuelModelError(
+                :load_multiplier, load_multiplier,
+                "load_multiplier must lie in (0, 1]"
+            )
+        )
         (isfinite(dm) && 0.0 < dm <= 1.0) ||
-            throw(FuelModelError(:depth_multiplier, depth_multiplier,
-                                 "depth_multiplier must lie in (0, 1]"))
-        remap = Dict{Int,Int}()
+            throw(
+            FuelModelError(
+                :depth_multiplier, depth_multiplier,
+                "depth_multiplier must lie in (0, 1]"
+            )
+        )
+        remap = Dict{Int, Int}()
         next_code = isempty(new_cat) ? 100 : max(100, maximum(keys(new_cat)) + 1)
         @inbounds for i in eachindex(new_fids)
             (bm[i] && !landscape.fuel_break[i] && new_fids[i] > 0) || continue
             old_id = new_fids[i]
             if !haskey(remap, old_id)
                 base = new_cat[old_id]
-                treated = FuelModel(; name=Symbol(base.name, :_treated),
-                                    code=next_code,
-                                    load_1h=base.load_1h * lm,
-                                    load_10h=base.load_10h * lm,
-                                    load_100h=base.load_100h * lm,
-                                    load_live_herb=base.load_live_herb * lm,
-                                    load_live_woody=base.load_live_woody * lm,
-                                    sav_1h=base.sav_1h,
-                                    sav_10h=base.sav_10h,
-                                    sav_100h=base.sav_100h,
-                                    sav_live_herb=base.sav_live_herb,
-                                    sav_live_woody=base.sav_live_woody,
-                                    depth=base.depth * dm,
-                                    moisture_extinction=base.moisture_extinction,
-                                    heat_content=base.heat_content,
-                                    particle_density=base.particle_density,
-                                    mineral_total=base.mineral_total,
-                                    mineral_effective=base.mineral_effective)
+                treated = FuelModel(;
+                    name = Symbol(base.name, :_treated),
+                    code = next_code,
+                    load_1h = base.load_1h * lm,
+                    load_10h = base.load_10h * lm,
+                    load_100h = base.load_100h * lm,
+                    load_live_herb = base.load_live_herb * lm,
+                    load_live_woody = base.load_live_woody * lm,
+                    sav_1h = base.sav_1h,
+                    sav_10h = base.sav_10h,
+                    sav_100h = base.sav_100h,
+                    sav_live_herb = base.sav_live_herb,
+                    sav_live_woody = base.sav_live_woody,
+                    depth = base.depth * dm,
+                    moisture_extinction = base.moisture_extinction,
+                    heat_content = base.heat_content,
+                    particle_density = base.particle_density,
+                    mineral_total = base.mineral_total,
+                    mineral_effective = base.mineral_effective
+                )
                 new_cat[next_code] = treated
                 remap[old_id] = next_code
                 next_code += 1
@@ -1437,12 +1655,14 @@ function apply_prescribed_burn(landscape::FireLandscape, mask_or_cells;
         end
     end
 
-    return FireLandscape(new_fids; elevation=landscape.elevation,
-                         moisture_dead=landscape.moisture_dead,
-                         moisture_live=landscape.moisture_live,
-                         fuel_break=landscape.fuel_break, fuel_catalog=new_cat,
-                         dx=landscape.dx, dy=landscape.dy, origin=landscape.origin,
-                         crs=landscape.crs)
+    return FireLandscape(
+        new_fids; elevation = landscape.elevation,
+        moisture_dead = landscape.moisture_dead,
+        moisture_live = landscape.moisture_live,
+        fuel_break = landscape.fuel_break, fuel_catalog = new_cat,
+        dx = landscape.dx, dy = landscape.dy, origin = landscape.origin,
+        crs = landscape.crs
+    )
 end
 
 # ==============================================================================
@@ -1490,10 +1710,12 @@ Arguments:
   right-censored observations, `false` for complete fire intervals). Requires at least two
   uncensored observations with non-constant values.
 """
-function fit_fire_regime_weibull(intervals::AbstractVector{<:Real};
-                                 censored::Union{Nothing,AbstractVector{Bool}}=nothing,
-                                 max_iter::Int=100,
-                                 tol::Real=1e-12)
+function fit_fire_regime_weibull(
+        intervals::AbstractVector{<:Real};
+        censored::Union{Nothing, AbstractVector{Bool}} = nothing,
+        max_iter::Int = 100,
+        tol::Real = 1.0e-12
+    )
     n = length(intervals)
     n >= 2 ||
         throw(ArgumentError("fit_fire_regime_weibull requires at least 2 observations"))
@@ -1542,7 +1764,7 @@ function fit_fire_regime_weibull(intervals::AbstractVector{<:Real};
         end
     end
     var_log /= n_obs
-    c = clamp(pi / sqrt(max(1e-8, 6.0 * var_log)), 0.1, 50.0)
+    c = clamp(pi / sqrt(max(1.0e-8, 6.0 * var_log)), 0.1, 50.0)
 
     # Profile-likelihood score equation:
     #   g(c) = (sum_i t_i^c log t_i) / (sum_i t_i^c) - 1/c - mean_log_obs = 0
@@ -1637,7 +1859,7 @@ Conditional probability that a stand currently of fire-free age `age >= 0` exper
 least one fire within the next `horizon >= 0` time units:
 `1 - S(age + horizon) / S(age)`.
 """
-function fire_burn_probability(regime::WeibullFireRegime, horizon::Real; age::Real=0.0)
+function fire_burn_probability(regime::WeibullFireRegime, horizon::Real; age::Real = 0.0)
     hf = Float64(horizon)
     af = Float64(age)
     (isfinite(hf) && hf >= 0.0) ||

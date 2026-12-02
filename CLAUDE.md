@@ -81,7 +81,7 @@ julia +1.13 --project=docs docs/make.jl --no-deploy
 
 ## Style
 
-`JuliaFormatter` v2 (`style = "yas"`); `snake_case` functions, `CamelCase` types, leading
+`Runic.jl`; `snake_case` functions, `CamelCase` types, leading
 underscore for internals; British spelling in prose and American in identifiers; no emojis.
 Every exported name owned by `LandscapeDisturbance` has a docstring
 (`test/test_docstrings.jl`) and appears in `docs/src/api/*.md` (strict Documenter build).

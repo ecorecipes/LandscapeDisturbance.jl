@@ -1,17 +1,17 @@
 # Internal type-stable binary min-heap and spatial raster utilities.
 # Zero external dependencies and zero Core.Box closures.
 
-struct _MinHeap{K,V}
+struct _MinHeap{K, V}
     keys::Vector{K}
     vals::Vector{V}
 end
 
-_MinHeap{K,V}() where {K,V} = _MinHeap{K,V}(K[], V[])
+_MinHeap{K, V}() where {K, V} = _MinHeap{K, V}(K[], V[])
 
 @inline Base.isempty(h::_MinHeap) = isempty(h.keys)
 @inline Base.length(h::_MinHeap) = length(h.keys)
 
-function _heap_push!(h::_MinHeap{K,V}, k::K, v::V) where {K,V}
+function _heap_push!(h::_MinHeap{K, V}, k::K, v::V) where {K, V}
     ks = h.keys
     vs = h.vals
     push!(ks, k)
@@ -30,7 +30,7 @@ function _heap_push!(h::_MinHeap{K,V}, k::K, v::V) where {K,V}
     return h
 end
 
-function _heap_pop!(h::_MinHeap{K,V}) where {K,V}
+function _heap_pop!(h::_MinHeap{K, V}) where {K, V}
     ks = h.keys
     vs = h.vals
     k_min = @inbounds ks[1]
@@ -95,7 +95,7 @@ function _resolve_cell_mask(mask_or_cells, ny::Int, nx::Int, err_type)
             (1 <= r <= ny && 1 <= c <= nx) ||
                 throw(err_type("cell ($r, $c) out of bounds for ($ny, $nx) grid"))
             bm[r, c] = true
-        elseif item isa Tuple{Integer,Integer}
+        elseif item isa Tuple{Integer, Integer}
             r, c = Int(item[1]), Int(item[2])
             (1 <= r <= ny && 1 <= c <= nx) ||
                 throw(err_type("cell ($r, $c) out of bounds for ($ny, $nx) grid"))
@@ -118,14 +118,22 @@ function _resolve_cell_coord(item, ny::Int, nx::Int, field::Symbol)
     elseif item isa CartesianIndex{2}
         r, c = Int(item[1]), Int(item[2])
         (1 <= r <= ny && 1 <= c <= nx) ||
-            throw(FuelModelError(field, (r, c),
-                                 "cell ($r, $c) out of bounds for ($ny, $nx) grid"))
+            throw(
+            FuelModelError(
+                field, (r, c),
+                "cell ($r, $c) out of bounds for ($ny, $nx) grid"
+            )
+        )
         return (r, c)
-    elseif item isa Tuple{Integer,Integer}
+    elseif item isa Tuple{Integer, Integer}
         r, c = Int(item[1]), Int(item[2])
         (1 <= r <= ny && 1 <= c <= nx) ||
-            throw(FuelModelError(field, (r, c),
-                                 "cell ($r, $c) out of bounds for ($ny, $nx) grid"))
+            throw(
+            FuelModelError(
+                field, (r, c),
+                "cell ($r, $c) out of bounds for ($ny, $nx) grid"
+            )
+        )
         return (r, c)
     else
         throw(ArgumentError("cell must be a (row, col) tuple, CartesianIndex{2}, or linear index, got $(typeof(item))"))

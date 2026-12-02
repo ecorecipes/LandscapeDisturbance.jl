@@ -12,7 +12,7 @@ function _extract_survival_vector(scen, N::Int, habitat_classes, mode::Symbol)
         length(scen.allocated_map) == N ||
             throw(ArgumentError("CLUESResult cell count $(length(scen.allocated_map)) != $N planning units"))
         hab_set = habitat_classes === nothing ? Set{Int}([first(scen.classes)]) :
-                  Set{Int}(Int.(collect(habitat_classes)))
+            Set{Int}(Int.(collect(habitat_classes)))
         return Float64[scen.allocated_map[i] in hab_set ? 1.0 : 0.0 for i in 1:N]
     elseif scen isa AbstractArray{<:Real}
         length(scen) == N ||
@@ -30,11 +30,13 @@ function _extract_survival_vector(scen, N::Int, habitat_classes, mode::Symbol)
     end
 end
 
-function _build_risk_matrices(R_base::Matrix{Float64},
-                              disturbance_scenarios::AbstractVector,
-                              sensitivity,
-                              habitat_classes,
-                              mode::Symbol)
+function _build_risk_matrices(
+        R_base::Matrix{Float64},
+        disturbance_scenarios::AbstractVector,
+        sensitivity,
+        habitat_classes,
+        mode::Symbol
+    )
     isempty(disturbance_scenarios) &&
         throw(ArgumentError("disturbance_scenarios must be non-empty"))
     mode in (:severity, :survival) ||
@@ -75,21 +77,27 @@ function _build_risk_matrices(R_base::Matrix{Float64},
     return mats
 end
 
-function _disturbance_risk_scenarios(base_rep::AbstractMatrix{<:Real},
-                                     disturbance_scenarios::AbstractVector;
-                                     sensitivity::Union{Real,AbstractVector{<:Real}}=1.0,
-                                     habitat_classes=nothing,
-                                     mode::Symbol=:severity,
-                                     scenario_names::Union{Nothing,AbstractVector}=nothing,
-                                     scenario_weights::Union{Nothing,
-                                                             AbstractVector{<:Real}}=nothing)
+function _disturbance_risk_scenarios(
+        base_rep::AbstractMatrix{<:Real},
+        disturbance_scenarios::AbstractVector;
+        sensitivity::Union{Real, AbstractVector{<:Real}} = 1.0,
+        habitat_classes = nothing,
+        mode::Symbol = :severity,
+        scenario_names::Union{Nothing, AbstractVector} = nothing,
+        scenario_weights::Union{
+            Nothing,
+            AbstractVector{<:Real},
+        } = nothing
+    )
     R_base = Matrix{Float64}(base_rep)
-    mats = _build_risk_matrices(R_base, disturbance_scenarios, sensitivity, habitat_classes,
-                                mode)
+    mats = _build_risk_matrices(
+        R_base, disturbance_scenarios, sensitivity, habitat_classes,
+        mode
+    )
     S = length(mats)
     snames = scenario_names === nothing ?
-             Symbol[Symbol(:disturbance_, k) for k in 1:S] :
-             Symbol[Symbol(x) for x in scenario_names]
+        Symbol[Symbol(:disturbance_, k) for k in 1:S] :
+        Symbol[Symbol(x) for x in scenario_names]
     length(snames) == S ||
         throw(ArgumentError("scenario_names length $(length(snames)) != $S"))
     sweights = if scenario_weights === nothing
@@ -102,22 +110,30 @@ function _disturbance_risk_scenarios(base_rep::AbstractMatrix{<:Real},
             throw(ArgumentError("scenario_weights must be finite, >= 0, and sum > 0"))
         w ./ sum(w)
     end
-    return (; scenarios=mats, scenario_names=snames, scenario_weights=sweights)
+    return (; scenarios = mats, scenario_names = snames, scenario_weights = sweights)
 end
 
-function _disturbance_risk_scenarios(prob::ConservationProblem,
-                                     disturbance_scenarios::AbstractVector;
-                                     sensitivity::Union{Real,AbstractVector{<:Real}}=1.0,
-                                     habitat_classes=nothing,
-                                     mode::Symbol=:severity,
-                                     scenario_names::Union{Nothing,AbstractVector}=nothing,
-                                     scenario_weights::Union{Nothing,
-                                                             AbstractVector{<:Real}}=nothing)
+function _disturbance_risk_scenarios(
+        prob::ConservationProblem,
+        disturbance_scenarios::AbstractVector;
+        sensitivity::Union{Real, AbstractVector{<:Real}} = 1.0,
+        habitat_classes = nothing,
+        mode::Symbol = :severity,
+        scenario_names::Union{Nothing, AbstractVector} = nothing,
+        scenario_weights::Union{
+            Nothing,
+            AbstractVector{<:Real},
+        } = nothing
+    )
     R_base = Matrix{Float64}(prob.representation)
-    mats = _build_risk_matrices(R_base, disturbance_scenarios, sensitivity, habitat_classes,
-                                mode)
-    return ConservationPlanning.with_scenarios(prob, mats; scenario_names=scenario_names,
-                                               scenario_weights=scenario_weights)
+    mats = _build_risk_matrices(
+        R_base, disturbance_scenarios, sensitivity, habitat_classes,
+        mode
+    )
+    return ConservationPlanning.with_scenarios(
+        prob, mats; scenario_names = scenario_names,
+        scenario_weights = scenario_weights
+    )
 end
 
 end # module LandscapeDisturbanceConservationPlanningExt

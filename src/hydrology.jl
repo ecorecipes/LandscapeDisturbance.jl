@@ -31,15 +31,17 @@ struct ElevationGrid <: EcologicalInterfaces.AbstractSpatialDomain
     elevation::Matrix{Float64}
     dx::Float64
     dy::Float64
-    origin::Tuple{Float64,Float64}
-    crs::Union{Nothing,String}
+    origin::Tuple{Float64, Float64}
+    crs::Union{Nothing, String}
 
-    function ElevationGrid(elevation::AbstractMatrix{<:Real};
-                           cell_size::Real=30.0,
-                           dx::Real=cell_size,
-                           dy::Real=cell_size,
-                           origin::Tuple{<:Real,<:Real}=(0.0, 0.0),
-                           crs::Union{Nothing,AbstractString}=nothing)
+    function ElevationGrid(
+            elevation::AbstractMatrix{<:Real};
+            cell_size::Real = 30.0,
+            dx::Real = cell_size,
+            dy::Real = cell_size,
+            origin::Tuple{<:Real, <:Real} = (0.0, 0.0),
+            crs::Union{Nothing, AbstractString} = nothing
+        )
         ny, nx = size(elevation)
         (ny >= 1 && nx >= 1) ||
             throw(HydrologyError("elevation matrix must be non-empty, got $(size(elevation))"))
@@ -69,18 +71,18 @@ Base.size(dem::ElevationGrid) = size(dem.elevation)
 Base.size(dem::ElevationGrid, d::Integer) = size(dem.elevation, d)
 
 EcologicalInterfaces.spatial_crs(dem::ElevationGrid) = dem.crs
-EcologicalInterfaces.spatial_resolution(dem::ElevationGrid) = (; dx=dem.dx, dy=dem.dy)
+EcologicalInterfaces.spatial_resolution(dem::ElevationGrid) = (; dx = dem.dx, dy = dem.dy)
 function EcologicalInterfaces.spatial_extent(dem::ElevationGrid)
     ny, nx = size(dem.elevation)
     ox, oy = dem.origin
-    return (; xmin=ox, xmax=ox + nx * dem.dx, ymin=oy, ymax=oy + ny * dem.dy)
+    return (; xmin = ox, xmax = ox + nx * dem.dx, ymin = oy, ymax = oy + ny * dem.dy)
 end
 
 EcologicalInterfaces.spatial_orientation(::ElevationGrid) = :north_up
 
 function Base.:(==)(a::ElevationGrid, b::ElevationGrid)
     return a.elevation == b.elevation && a.dx == b.dx && a.dy == b.dy &&
-           a.origin == b.origin && a.crs == b.crs
+        a.origin == b.origin && a.crs == b.crs
 end
 
 """
@@ -111,7 +113,7 @@ function coarsen_dem(dem::ElevationGrid, factor::Integer)
         end
         Z_c[rc, cc] = s / cnt
     end
-    return ElevationGrid(Z_c; dx=dem.dx * f, dy=dem.dy * f, origin=dem.origin, crs=dem.crs)
+    return ElevationGrid(Z_c; dx = dem.dx * f, dy = dem.dy * f, origin = dem.origin, crs = dem.crs)
 end
 
 # ==============================================================================
@@ -151,9 +153,11 @@ Arguments:
   receives a finite slope) or `:nan` (marks the 1-cell outer border as `NaN`, matching
   `terra::terrain` border semantics).
 """
-function terrain_slope_aspect(dem::ElevationGrid;
-                              units::Symbol=:radians,
-                              border::Symbol=:replicate)
+function terrain_slope_aspect(
+        dem::ElevationGrid;
+        units::Symbol = :radians,
+        border::Symbol = :replicate
+    )
     units in (:radians, :degrees) ||
         throw(ArgumentError("units must be :radians or :degrees, got :$units"))
     border in (:replicate, :nan) ||
@@ -229,7 +233,7 @@ Setting a small positive `epsilon > 0` (for example `1e-5`) additionally applies
 strict downhill slope across filled flats to guarantee strictly positive drainage gradients
 without flat-resolution ties.
 """
-function fill_depressions(dem::ElevationGrid; epsilon::Real=0.0)
+function fill_depressions(dem::ElevationGrid; epsilon::Real = 0.0)
     eps_f = Float64(epsilon)
     (isfinite(eps_f) && eps_f >= 0.0) ||
         throw(HydrologyError("epsilon must be finite and >= 0, got $epsilon"))
@@ -237,10 +241,10 @@ function fill_depressions(dem::ElevationGrid; epsilon::Real=0.0)
     ny, nx = size(dem.elevation)
     Z = copy(dem.elevation)
     (ny <= 2 || nx <= 2) &&
-        return ElevationGrid(Z; dx=dem.dx, dy=dem.dy, origin=dem.origin, crs=dem.crs)
+        return ElevationGrid(Z; dx = dem.dx, dy = dem.dy, origin = dem.origin, crs = dem.crs)
 
     closed = falses(ny, nx)
-    open_heap = _MinHeap{Float64,Int}()
+    open_heap = _MinHeap{Float64, Int}()
     pit_queue = Int[]
     pit_head = 1
     lin = LinearIndices((ny, nx))
@@ -283,7 +287,7 @@ function fill_depressions(dem::ElevationGrid; epsilon::Real=0.0)
         end
     end
 
-    return ElevationGrid(Z; dx=dem.dx, dy=dem.dy, origin=dem.origin, crs=dem.crs)
+    return ElevationGrid(Z; dx = dem.dx, dy = dem.dy, origin = dem.origin, crs = dem.crs)
 end
 
 # ==============================================================================
@@ -311,8 +315,8 @@ struct FlowDirectionD8
     slope::Matrix{Float64}
     dx::Float64
     dy::Float64
-    origin::Tuple{Float64,Float64}
-    crs::Union{Nothing,String}
+    origin::Tuple{Float64, Float64}
+    crs::Union{Nothing, String}
 end
 
 # Multi-source BFS flat resolver: assigns strictly acyclic targets on equal-elevation flats
@@ -368,7 +372,7 @@ For each cell, selects the 8-neighbor maximising `(z_u - z_v) / d_uv > 0`. When
 `fill_depressions(dem; epsilon=0.0)`) are resolved by exact multi-source BFS toward flat
 outlets, guaranteeing an acyclic drainage DAG on every hydrologically conditioned DEM.
 """
-function flow_direction_d8(dem::ElevationGrid; resolve_flats::Bool=true)
+function flow_direction_d8(dem::ElevationGrid; resolve_flats::Bool = true)
     Z = dem.elevation
     ny, nx = size(Z)
     dir = zeros(Int8, ny, nx)
@@ -433,22 +437,24 @@ struct FlowDirectionDInf
     weight2::Matrix{Float64}
     dx::Float64
     dy::Float64
-    origin::Tuple{Float64,Float64}
-    crs::Union{Nothing,String}
+    origin::Tuple{Float64, Float64}
+    crs::Union{Nothing, String}
 end
 
 # Tarboton (1997) Table 1: 8 triangular facets around cell e0 in (dr, dc) matrix coordinates
 # (row 1 = North => dr = -1 is North, dc = +1 is East).
 # Tuple: (dr1, dc1, dr2, dc2, d1_is_dx, ac_quarter_pi2, af_sign)
 # Global angle theta = ac * (pi/2) + af * r, where r in [0, atan(d2/d1)].
-const _TARBOTON_FACETS = ((0, 1, -1, 1, true, 0.0, 1.0),     # 1: E  -> NE (0 .. pi/4)
-                          (-1, 0, -1, 1, false, 1.0, -1.0),  # 2: N  -> NE (pi/2 .. pi/4)
-                          (-1, 0, -1, -1, false, 1.0, 1.0),  # 3: N  -> NW (pi/2 .. 3pi/4)
-                          (0, -1, -1, -1, true, 2.0, -1.0),  # 4: W  -> NW (pi .. 3pi/4)
-                          (0, -1, 1, -1, true, 2.0, 1.0),    # 5: W  -> SW (pi .. 5pi/4)
-                          (1, 0, 1, -1, false, 3.0, -1.0),   # 6: S  -> SW (3pi/2 .. 5pi/4)
-                          (1, 0, 1, 1, false, 3.0, 1.0),     # 7: S  -> SE (3pi/2 .. 7pi/4)
-                          (0, 1, 1, 1, true, 4.0, -1.0))     # 8: E  -> SE (2pi .. 7pi/4)
+const _TARBOTON_FACETS = (
+    (0, 1, -1, 1, true, 0.0, 1.0),     # 1: E  -> NE (0 .. pi/4)
+    (-1, 0, -1, 1, false, 1.0, -1.0),  # 2: N  -> NE (pi/2 .. pi/4)
+    (-1, 0, -1, -1, false, 1.0, 1.0),  # 3: N  -> NW (pi/2 .. 3pi/4)
+    (0, -1, -1, -1, true, 2.0, -1.0),  # 4: W  -> NW (pi .. 3pi/4)
+    (0, -1, 1, -1, true, 2.0, 1.0),    # 5: W  -> SW (pi .. 5pi/4)
+    (1, 0, 1, -1, false, 3.0, -1.0),   # 6: S  -> SW (3pi/2 .. 5pi/4)
+    (1, 0, 1, 1, false, 3.0, 1.0),     # 7: S  -> SE (3pi/2 .. 7pi/4)
+    (0, 1, 1, 1, true, 4.0, -1.0),
+)     # 8: E  -> SE (2pi .. 7pi/4)
 
 """
     flow_direction_dinf(dem::ElevationGrid; resolve_flats=true) -> FlowDirectionDInf
@@ -464,7 +470,7 @@ to strictly lower neighbors (with optional acyclic BFS flat resolution when
 `resolve_flats=true`), the resulting flow graph is strictly acyclic and conserves mass
 exactly.
 """
-function flow_direction_dinf(dem::ElevationGrid; resolve_flats::Bool=true)
+function flow_direction_dinf(dem::ElevationGrid; resolve_flats::Bool = true)
     Z = dem.elevation
     ny, nx = size(Z)
     dx, dy = dem.dx, dem.dy
@@ -613,9 +619,11 @@ provided) and passes its accumulated flow downstream along its outgoing edge(s).
 **Exact Mass Conservation**: the sum of accumulation over all outlet / sink cells equals
 the total catchment weight (`ny * nx` for unit weights) to machine precision (`< 1e-11`).
 """
-function flow_accumulation(fdir::FlowDirectionD8;
-                           weights::Union{Nothing,AbstractMatrix{<:Real}}=nothing,
-                           area::Bool=false)
+function flow_accumulation(
+        fdir::FlowDirectionD8;
+        weights::Union{Nothing, AbstractMatrix{<:Real}} = nothing,
+        area::Bool = false
+    )
     ny, nx = size(fdir.target)
     N = ny * nx
     acc = if weights === nothing
@@ -660,9 +668,11 @@ function flow_accumulation(fdir::FlowDirectionD8;
     return acc
 end
 
-function flow_accumulation(fdir::FlowDirectionDInf;
-                           weights::Union{Nothing,AbstractMatrix{<:Real}}=nothing,
-                           area::Bool=false)
+function flow_accumulation(
+        fdir::FlowDirectionDInf;
+        weights::Union{Nothing, AbstractMatrix{<:Real}} = nothing,
+        area::Bool = false
+    )
     ny, nx = size(fdir.target1)
     N = ny * nx
     acc = if weights === nothing
@@ -741,10 +751,12 @@ Horn (1981) cell slopes in radians are computed directly from `dem` (using `dem.
 `dem.dy` via [`terrain_slope_aspect`](@ref)) and forwarded to
 `topographic_wetness_index(acc, slope; dx=dx, min_slope=min_slope)`.
 """
-function topographic_wetness_index(acc::AbstractMatrix{<:Real},
-                                   slope::AbstractMatrix{<:Real};
-                                   dx::Real=30.0,
-                                   min_slope::Real=1e-4)
+function topographic_wetness_index(
+        acc::AbstractMatrix{<:Real},
+        slope::AbstractMatrix{<:Real};
+        dx::Real = 30.0,
+        min_slope::Real = 1.0e-4
+    )
     size(acc) == size(slope) ||
         throw(HydrologyError("acc size $(size(acc)) != slope size $(size(slope))"))
     dx_f = Float64(dx)
@@ -770,15 +782,17 @@ function topographic_wetness_index(acc::AbstractMatrix{<:Real},
     return twi
 end
 
-function topographic_wetness_index(dem::ElevationGrid,
-                                   acc::AbstractMatrix{<:Real};
-                                   border::Symbol=:replicate,
-                                   dx::Real=dem.dx,
-                                   min_slope::Real=1e-4)
+function topographic_wetness_index(
+        dem::ElevationGrid,
+        acc::AbstractMatrix{<:Real};
+        border::Symbol = :replicate,
+        dx::Real = dem.dx,
+        min_slope::Real = 1.0e-4
+    )
     size(dem.elevation) == size(acc) ||
         throw(HydrologyError("dem size $(size(dem.elevation)) != acc size $(size(acc))"))
-    terr = terrain_slope_aspect(dem; units=:radians, border=border)
-    return topographic_wetness_index(acc, terr.slope; dx=dx, min_slope=min_slope)
+    terr = terrain_slope_aspect(dem; units = :radians, border = border)
+    return topographic_wetness_index(acc, terr.slope; dx = dx, min_slope = min_slope)
 end
 
 # ==============================================================================
@@ -865,10 +879,10 @@ struct StreamNetwork
     strahler::Matrix{Int}
     reach_id::Matrix{Int}
     reach_lengths::Vector{Float64}
-    reach_edges::Vector{Tuple{Int,Int}}
+    reach_edges::Vector{Tuple{Int, Int}}
     reach_orders::Vector{Int}
     reach_outlets::Vector{Int}
-    reach_cells::Vector{Vector{Tuple{Int,Int}}}
+    reach_cells::Vector{Vector{Tuple{Int, Int}}}
     threshold::Float64
     dx::Float64
     dy::Float64
@@ -881,8 +895,10 @@ end
 Delineate stream channels where `acc >= threshold`, compute exact Horton–Strahler orders,
 and segment channels at every confluence into a directed reach DAG ([`StreamNetwork`](@ref)).
 """
-function delineate_streams(fdir::FlowDirectionD8, acc::AbstractMatrix{<:Real};
-                           threshold::Real)
+function delineate_streams(
+        fdir::FlowDirectionD8, acc::AbstractMatrix{<:Real};
+        threshold::Real
+    )
     ny, nx = size(fdir.target)
     size(acc) == (ny, nx) ||
         throw(HydrologyError("acc size $(size(acc)) != ($ny, $nx)"))
@@ -923,13 +939,13 @@ function delineate_streams(fdir::FlowDirectionD8, acc::AbstractMatrix{<:Real};
     reach_id = zeros(Int, ny, nx)
     reach_lengths = Vector{Float64}(undef, R)
     reach_orders = Vector{Int}(undef, R)
-    reach_cells = Vector{Vector{Tuple{Int,Int}}}(undef, R)
+    reach_cells = Vector{Vector{Tuple{Int, Int}}}(undef, R)
     reach_down_cell = zeros(Int, R)
     unit_len = 0.5 * (fdir.dx + fdir.dy)
 
     for rid in 1:R
         u = starts[rid]
-        cells = Tuple{Int,Int}[]
+        cells = Tuple{Int, Int}[]
         len_m = 0.0
         reach_orders[rid] = ord[u]
         while true
@@ -959,7 +975,7 @@ function delineate_streams(fdir::FlowDirectionD8, acc::AbstractMatrix{<:Real};
         reach_cells[rid] = cells
     end
 
-    edges = Tuple{Int,Int}[]
+    edges = Tuple{Int, Int}[]
     outlets = Int[]
     for rid in 1:R
         dc = reach_down_cell[rid]
@@ -971,8 +987,10 @@ function delineate_streams(fdir::FlowDirectionD8, acc::AbstractMatrix{<:Real};
         end
     end
 
-    return StreamNetwork(mask, ord, reach_id, reach_lengths, edges, reach_orders, outlets,
-                         reach_cells, th, fdir.dx, fdir.dy)
+    return StreamNetwork(
+        mask, ord, reach_id, reach_lengths, edges, reach_orders, outlets,
+        reach_cells, th, fdir.dx, fdir.dy
+    )
 end
 
 """
@@ -987,11 +1005,13 @@ function delineate_watershed(fdir::FlowDirectionD8, outlets)
     ny, nx = size(fdir.target)
     N = ny * nx
     lin = LinearIndices((ny, nx))
-    out_list = if outlets isa Tuple{Integer,Integer} || outlets isa Integer ||
-                  outlets isa CartesianIndex{2}
-        Int[let rc = _resolve_cell_coord(outlets, ny, nx, :outlets)
+    out_list = if outlets isa Tuple{Integer, Integer} || outlets isa Integer ||
+            outlets isa CartesianIndex{2}
+        Int[
+            let rc = _resolve_cell_coord(outlets, ny, nx, :outlets)
                 lin[rc[1], rc[2]]
-            end]
+            end,
+        ]
     else
         ids = Int[]
         for item in outlets
@@ -1067,7 +1087,7 @@ Q = \\begin{cases}
 
 with initial-abstraction ratio `Ia_ratio` ``\\lambda`` (default `0.2`, USDA NEH-4 / TR-55).
 """
-function scs_cn_runoff(P::Real, CN::Real; Ia_ratio::Real=0.2)
+function scs_cn_runoff(P::Real, CN::Real; Ia_ratio::Real = 0.2)
     p = Float64(P)
     (isfinite(p) && p >= 0.0) ||
         throw(HydrologyError("precipitation P must be finite and >= 0, got $P"))
@@ -1081,16 +1101,18 @@ function scs_cn_runoff(P::Real, CN::Real; Ia_ratio::Real=0.2)
     return (pe * pe) / (pe + S)
 end
 
-function scs_cn_runoff(P::AbstractArray{<:Real}, CN::Real; Ia_ratio::Real=0.2)
+function scs_cn_runoff(P::AbstractArray{<:Real}, CN::Real; Ia_ratio::Real = 0.2)
     return map(p -> scs_cn_runoff(p, CN; Ia_ratio), P)
 end
 
-function scs_cn_runoff(P::Real, CN::AbstractArray{<:Real}; Ia_ratio::Real=0.2)
+function scs_cn_runoff(P::Real, CN::AbstractArray{<:Real}; Ia_ratio::Real = 0.2)
     return map(cn -> scs_cn_runoff(P, cn; Ia_ratio), CN)
 end
 
-function scs_cn_runoff(P::AbstractArray{<:Real}, CN::AbstractArray{<:Real};
-                       Ia_ratio::Real=0.2)
+function scs_cn_runoff(
+        P::AbstractArray{<:Real}, CN::AbstractArray{<:Real};
+        Ia_ratio::Real = 0.2
+    )
     size(P) == size(CN) ||
         throw(HydrologyError("P size $(size(P)) != CN size $(size(CN))"))
     return map((p, cn) -> scs_cn_runoff(p, cn; Ia_ratio), P, CN)
@@ -1103,8 +1125,10 @@ Model post-wildfire soil water repellency and canopy loss as Curve Number inflat
 `min(98.0, base_cn + delta_cn_max * clamp(burn_severity, 0, 1))`, following USDA BAER
 post-fire hydrologic response guidelines (Moody & Martin 2001; Foltz et al. 2009).
 """
-function post_fire_curve_number(base_cn::Real, burn_severity::Real;
-                                delta_cn_max::Real=20.0)
+function post_fire_curve_number(
+        base_cn::Real, burn_severity::Real;
+        delta_cn_max::Real = 20.0
+    )
     cn = Float64(base_cn)
     (isfinite(cn) && 0.0 < cn <= 100.0) ||
         throw(HydrologyError("base_cn must lie in (0, 100], got $base_cn"))
@@ -1117,13 +1141,17 @@ function post_fire_curve_number(base_cn::Real, burn_severity::Real;
     return min(98.0, cn + dmax * sev)
 end
 
-function post_fire_curve_number(base_cn::AbstractArray{<:Real},
-                                burn_severity::AbstractArray{<:Real};
-                                delta_cn_max::Real=20.0)
+function post_fire_curve_number(
+        base_cn::AbstractArray{<:Real},
+        burn_severity::AbstractArray{<:Real};
+        delta_cn_max::Real = 20.0
+    )
     size(base_cn) == size(burn_severity) ||
         throw(HydrologyError("base_cn size $(size(base_cn)) != burn_severity size $(size(burn_severity))"))
-    return map((cn, s) -> post_fire_curve_number(cn, s; delta_cn_max), base_cn,
-               burn_severity)
+    return map(
+        (cn, s) -> post_fire_curve_number(cn, s; delta_cn_max), base_cn,
+        burn_severity
+    )
 end
 
 """
@@ -1175,10 +1203,12 @@ and for `t > t_p` cumulative infiltration `F(t) > F_p` satisfies
 F - F_p - \\psi \\Delta\\theta \\ln\\!\\left(\\frac{F + \\psi \\Delta\\theta}{F_p + \\psi \\Delta\\theta}\\right) = K (t - t_p).
 ```
 """
-function green_ampt_infiltration(t::Real, K::Real, psi::Real, delta_theta::Real,
-                                 rainfall_rate::Real;
-                                 max_iter::Int=100,
-                                 tol::Real=1e-13)
+function green_ampt_infiltration(
+        t::Real, K::Real, psi::Real, delta_theta::Real,
+        rainfall_rate::Real;
+        max_iter::Int = 100,
+        tol::Real = 1.0e-13
+    )
     tf = Float64(t)
     Kf = Float64(K)
     psif = Float64(psi)
@@ -1232,8 +1262,14 @@ function green_ampt_infiltration(t::Real, K::Real, psi::Real, delta_theta::Real,
     return GreenAmptResult(tf, tp, Fp, F, f_rate, runoff, true)
 end
 
-function green_ampt_infiltration(times::AbstractVector{<:Real}, K::Real, psi::Real,
-                                 delta_theta::Real, rainfall_rate::Real; kwargs...)
-    return GreenAmptResult[green_ampt_infiltration(t, K, psi, delta_theta, rainfall_rate;
-                                                   kwargs...) for t in times]
+function green_ampt_infiltration(
+        times::AbstractVector{<:Real}, K::Real, psi::Real,
+        delta_theta::Real, rainfall_rate::Real; kwargs...
+    )
+    return GreenAmptResult[
+        green_ampt_infiltration(
+            t, K, psi, delta_theta, rainfall_rate;
+            kwargs...
+        ) for t in times
+    ]
 end

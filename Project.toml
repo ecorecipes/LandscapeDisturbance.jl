@@ -42,6 +42,7 @@ Distributions = "0.25"
 EcologicalInterfaces = "0.1.2"
 Graphs = "1"
 HiGHS = "1"
+JET = "0.11, 0.12, 0.13"
 JSON = "0.21, 1"
 LandscapeConnectivity = "0.1"
 LinearAlgebra = "1"
@@ -60,10 +61,11 @@ Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 ConservationPlanning = "1675c7a8-665c-4165-9964-cabbf8f6a906"
 DecisionAnalysis = "6a9d793e-d09c-4461-8cb4-55c12d181024"
 HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 LandscapeConnectivity = "b760f845-b426-4ab4-8e34-5d4dbe26d3f7"
 ResilienceCore = "e31f93f6-99b1-4a70-b0c5-c402beffe4e1"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Aqua", "ConservationPlanning", "DecisionAnalysis", "HiGHS", "JSON", "LandscapeConnectivity", "ResilienceCore", "Test"]
+test = ["Aqua", "ConservationPlanning", "DecisionAnalysis", "HiGHS", "JET", "JSON", "LandscapeConnectivity", "ResilienceCore", "Test"]

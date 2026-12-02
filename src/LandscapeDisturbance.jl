@@ -47,10 +47,10 @@ module LandscapeDisturbance
 
 using Distributions: Distributions
 using EcologicalInterfaces: EcologicalInterfaces, AbstractEcologicalAction,
-                            AbstractSpatialDomain, NoIntervention, apply_action,
-                            draw_weights, no_intervention, outcome, parameter_draws,
-                            simulate, spatial_crs, spatial_extent, spatial_orientation,
-                            spatial_resolution, with_parameters
+    AbstractSpatialDomain, NoIntervention, apply_action,
+    draw_weights, no_intervention, outcome, parameter_draws,
+    simulate, spatial_crs, spatial_extent, spatial_orientation,
+    spatial_resolution, with_parameters
 using Graphs: Graphs
 using LinearAlgebra: LinearAlgebra
 using Logging: @warn
@@ -62,36 +62,36 @@ using Tables: Tables
 
 # Exceptions
 export DisturbanceError, FuelModelError, HydrologyError, LUCCError,
-       MissingDisturbanceExtensionError
+    MissingDisturbanceExtensionError
 
 # Wildfire physics, spatial propagation, fuel treatments & Weibull regimes
 export FuelModel, RothermelResult, FireLandscape, FireArrivalResult, StochasticFireResult,
-       WeibullFireRegime
+    WeibullFireRegime
 export anderson_fuel_model, anderson_fuel_models, rothermel_spread, elliptical_fire_ros,
-       coarsen_fire_landscape, simulate_fire_arrival, simulate_stochastic_fire,
-       apply_fuel_break, apply_prescribed_burn, fit_fire_regime_weibull, fire_hazard,
-       fire_survival, fire_burn_probability
+    coarsen_fire_landscape, simulate_fire_arrival, simulate_stochastic_fire,
+    apply_fuel_break, apply_prescribed_burn, fit_fire_regime_weibull, fire_hazard,
+    fire_survival, fire_burn_probability
 
 # Catchment hydrology, terrain routing, streams, SCS-CN, Green-Ampt & hydrographs
 export ElevationGrid, TerrainAttributes, FlowDirectionD8, FlowDirectionDInf,
-       StreamNetwork, GreenAmptResult, NashUnitHydrograph, DamCascadeSpec,
-       StormHydrographResult
+    StreamNetwork, GreenAmptResult, NashUnitHydrograph, DamCascadeSpec,
+    StormHydrographResult
 export coarsen_dem, terrain_slope_aspect, fill_depressions, flow_direction_d8,
-       flow_direction_dinf, flow_accumulation, topographic_wetness_index,
-       delineate_streams, strahler_order, delineate_watershed, scs_cn_retention,
-       scs_cn_runoff, post_fire_curve_number, green_ampt_infiltration,
-       unit_hydrograph_ordinates, simulate_storm_hydrograph
+    flow_direction_dinf, flow_accumulation, topographic_wetness_index,
+    delineate_streams, strahler_order, delineate_watershed, scs_cn_retention,
+    scs_cn_runoff, post_fire_curve_number, green_ampt_infiltration,
+    unit_hydrograph_ordinates, simulate_storm_hydrograph
 
 # LUCC & disturbance recovery metrics
 export MarkovLUCCModel, CLUESResult, RecoveryMetricsResult
 export fit_markov_lucc, project_markov_lucc, project_markov_trajectory,
-       simulate_clues_lucc, disturbance_recovery_metrics
+    simulate_clues_lucc, disturbance_recovery_metrics
 
 # Management interventions, EcologicalInterfaces & weak-dependency extension stubs
 export FuelBreakAction, PrescribedBurnAction, RiparianBufferAction,
-       WatershedRunoffProblem, DisturbanceManagementProblem
+    WatershedRunoffProblem, DisturbanceManagementProblem
 export hydrology_to_river_network, post_fire_resistance, disturbance_risk_scenarios,
-       disturbance_decision_problem, disturbance_coarsening_bound
+    disturbance_decision_problem, disturbance_coarsening_bound
 
 include("errors.jl")
 include("utils.jl")

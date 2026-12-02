@@ -75,7 +75,9 @@ struct MissingDisturbanceExtensionError <: DisturbanceError
 end
 
 function Base.showerror(io::IO, e::MissingDisturbanceExtensionError)
-    print(io, "MissingDisturbanceExtensionError: `", e.fn, "` requires optional package `",
-          e.pkg, "`; run `using ", e.pkg, "` first.")
+    print(
+        io, "MissingDisturbanceExtensionError: `", e.fn, "` requires optional package `",
+        e.pkg, "`; run `using ", e.pkg, "` first."
+    )
     return nothing
 end

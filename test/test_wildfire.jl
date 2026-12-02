@@ -12,14 +12,22 @@
         @test_throws FuelModelError anderson_fuel_model(0)
         @test_throws FuelModelError anderson_fuel_model(14)
         @test_throws FuelModelError anderson_fuel_model(:nonexistent)
-        @test_throws FuelModelError FuelModel(; load_1h=-0.1, sav_1h=5000.0, depth=0.3,
-                                              moisture_extinction=0.2)
-        @test_throws FuelModelError FuelModel(; load_1h=0.0, sav_1h=5000.0, depth=0.3,
-                                              moisture_extinction=0.2)
-        @test_throws FuelModelError FuelModel(; load_1h=0.5, sav_1h=0.0, depth=0.3,
-                                              moisture_extinction=0.2)
-        @test_throws FuelModelError FuelModel(; load_1h=0.5, sav_1h=5000.0, depth=0.0,
-                                              moisture_extinction=0.2)
+        @test_throws FuelModelError FuelModel(;
+            load_1h = -0.1, sav_1h = 5000.0, depth = 0.3,
+            moisture_extinction = 0.2
+        )
+        @test_throws FuelModelError FuelModel(;
+            load_1h = 0.0, sav_1h = 5000.0, depth = 0.3,
+            moisture_extinction = 0.2
+        )
+        @test_throws FuelModelError FuelModel(;
+            load_1h = 0.5, sav_1h = 0.0, depth = 0.3,
+            moisture_extinction = 0.2
+        )
+        @test_throws FuelModelError FuelModel(;
+            load_1h = 0.5, sav_1h = 5000.0, depth = 0.0,
+            moisture_extinction = 0.2
+        )
     end
 
     @testset "Rothermel (1972) surface spread physics" begin
@@ -48,9 +56,9 @@
         @test r_wet.flame_length == 0.0
 
         # Wind-limit options reduce spread at extreme wind
-        r_none = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit=:none)
-        r_r72 = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit=:rothermel1972)
-        r_a13 = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit=:andrews2013)
+        r_none = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit = :none)
+        r_r72 = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit = :rothermel1972)
+        r_a13 = rothermel_spread(a1, 0.06, 1.0, 20.0, 0.0; wind_limit = :andrews2013)
         @test r_r72.ros <= r_none.ros
         @test r_a13.ros <= r_none.ros
 
@@ -63,8 +71,10 @@
         @test_throws FuelModelError rothermel_spread(a1, -0.01, 1.0, 2.0, 0.0)
         @test_throws FuelModelError rothermel_spread(a1, 0.06, 1.0, -1.0, 0.0)
         @test_throws FuelModelError rothermel_spread(a1, 0.06, 1.0, 2.0, 90.0)
-        @test_throws ArgumentError rothermel_spread(a1, 0.06, 1.0, 2.0, 0.0;
-                                                    wind_limit=:invalid)
+        @test_throws ArgumentError rothermel_spread(
+            a1, 0.06, 1.0, 2.0, 0.0;
+            wind_limit = :invalid
+        )
     end
 
     @testset "Elliptical directional fire spread (Anderson 1983 / Finney 1998)" begin
@@ -82,12 +92,14 @@
     @testset "FireLandscape, MTT arrival, fuel breaks & prescribed burns" begin
         fids = fill(4, 15, 15)
         elev = [100.0 + 3.0 * (15 - r) for r in 1:15, c in 1:15]
-        fl = FireLandscape(fids; elevation=elev, moisture_dead=0.06, moisture_live=1.0,
-                           dx=30.0, dy=30.0, origin=(100.0, 200.0), crs="EPSG:32611")
+        fl = FireLandscape(
+            fids; elevation = elev, moisture_dead = 0.06, moisture_live = 1.0,
+            dx = 30.0, dy = 30.0, origin = (100.0, 200.0), crs = "EPSG:32611"
+        )
         @test size(fl) == (15, 15)
         @test spatial_crs(fl) == "EPSG:32611"
-        @test spatial_resolution(fl) == (; dx=30.0, dy=30.0)
-        @test spatial_extent(fl) == (; xmin=100.0, xmax=550.0, ymin=200.0, ymax=650.0)
+        @test spatial_resolution(fl) == (; dx = 30.0, dy = 30.0)
+        @test spatial_extent(fl) == (; xmin = 100.0, xmax = 550.0, ymin = 200.0, ymax = 650.0)
         @test spatial_orientation(fl) === :north_up
         @test occursin("FireLandscape", sprint(show, MIME("text/plain"), fl))
 
@@ -96,7 +108,7 @@
         @test fl.fuel_ids[1, 1] == 4
 
         # Wind blowing East (wind_dir = 0.0) + hill rising North => fire reaches East faster than West
-        res = simulate_fire_arrival(fl, (8, 8); wind_speed=5.0, wind_dir=0.0, max_time=80.0)
+        res = simulate_fire_arrival(fl, (8, 8); wind_speed = 5.0, wind_dir = 0.0, max_time = 80.0)
         @test res.arrival_time[8, 8] == 0.0
         @test res.arrival_time[8, 12] < res.arrival_time[8, 4]
         @test isfinite(res.arrival_time[4, 8]) && isfinite(res.arrival_time[12, 8])
@@ -113,26 +125,34 @@
         wall = falses(15, 15)
         wall[:, 10] .= true
         fl_break = apply_fuel_break(fl, wall)
-        res8 = simulate_fire_arrival(fl_break, (8, 5); wind_speed=6.0, wind_dir=0.0,
-                                     directions=8)
-        res16 = simulate_fire_arrival(fl_break, (8, 5); wind_speed=6.0, wind_dir=0.0,
-                                      directions=16)
+        res8 = simulate_fire_arrival(
+            fl_break, (8, 5); wind_speed = 6.0, wind_dir = 0.0,
+            directions = 8
+        )
+        res16 = simulate_fire_arrival(
+            fl_break, (8, 5); wind_speed = 6.0, wind_dir = 0.0,
+            directions = 16
+        )
         @test !any(res8.burned[:, 10:15])
         @test !any(res16.burned[:, 10:15])
 
         # Prescribed burn reduces spread rate and intensity
         zone = falses(15, 15)
         zone[:, 6:15] .= true
-        fl_rx = apply_prescribed_burn(fl, zone; load_multiplier=0.4)
-        res_base = simulate_fire_arrival(fl, (8, 4); wind_speed=5.0, wind_dir=0.0,
-                                         max_time=8.0)
-        res_rx = simulate_fire_arrival(fl_rx, (8, 4); wind_speed=5.0, wind_dir=0.0,
-                                       max_time=8.0)
+        fl_rx = apply_prescribed_burn(fl, zone; load_multiplier = 0.4)
+        res_base = simulate_fire_arrival(
+            fl, (8, 4); wind_speed = 5.0, wind_dir = 0.0,
+            max_time = 8.0
+        )
+        res_rx = simulate_fire_arrival(
+            fl_rx, (8, 4); wind_speed = 5.0, wind_dir = 0.0,
+            max_time = 8.0
+        )
         @test res_rx.burned_area < res_base.burned_area
         @test res_rx.mean_intensity < res_base.mean_intensity
 
         # Fuel-model replacement mode for apply_prescribed_burn
-        fl_rep = apply_prescribed_burn(fl, zone; fuel_id=8)
+        fl_rep = apply_prescribed_burn(fl, zone; fuel_id = 8)
         @test fl_rep.fuel_ids[8, 10] == 8
         @test fl_rep.fuel_ids[8, 2] == 4
 
@@ -143,11 +163,15 @@
     end
 
     @testset "Stochastic cellular wildfire with spotting" begin
-        fl = FireLandscape(fill(4, 20, 20); dx=30.0, dy=30.0)
-        s1 = simulate_stochastic_fire(fl, (10, 4); wind_speed=6.0, wind_dir=0.0,
-                                      max_steps=25, spot_prob=0.1, rng=Xoshiro(123))
-        s2 = simulate_stochastic_fire(fl, (10, 4); wind_speed=6.0, wind_dir=0.0,
-                                      max_steps=25, spot_prob=0.1, rng=Xoshiro(123))
+        fl = FireLandscape(fill(4, 20, 20); dx = 30.0, dy = 30.0)
+        s1 = simulate_stochastic_fire(
+            fl, (10, 4); wind_speed = 6.0, wind_dir = 0.0,
+            max_steps = 25, spot_prob = 0.1, rng = Xoshiro(123)
+        )
+        s2 = simulate_stochastic_fire(
+            fl, (10, 4); wind_speed = 6.0, wind_dir = 0.0,
+            max_steps = 25, spot_prob = 0.1, rng = Xoshiro(123)
+        )
         @test s1.burned == s2.burned
         @test s1.burn_step == s2.burn_step
         @test s1.n_spotted == s2.n_spotted
@@ -163,20 +187,20 @@
         @test w.mean_interval > 0.0
         @test w.median_interval > 0.0
         @test fire_survival(w, 0.0) ≈ 1.0
-        @test fire_survival(w, w.median_interval) ≈ 0.5 atol=1e-12
-        @test fire_survival(w, w.scale) ≈ exp(-1.0) atol=1e-12
+        @test fire_survival(w, w.median_interval) ≈ 0.5 atol = 1.0e-12
+        @test fire_survival(w, w.scale) ≈ exp(-1.0) atol = 1.0e-12
         @test fire_hazard(w, 30.0) > 0.0
-        @test 0.0 < fire_burn_probability(w, 10.0; age=20.0) < 1.0
-        @test fire_burn_probability(w, 0.0; age=20.0) == 0.0
+        @test 0.0 < fire_burn_probability(w, 10.0; age = 20.0) < 1.0
+        @test fire_burn_probability(w, 0.0; age = 20.0) == 0.0
         @test Tables.istable(typeof(w))
         @test length(collect(Tables.rows(w))) == 1
         @test occursin("WeibullFireRegime", sprint(show, MIME("text/plain"), w))
 
         # Parameter draws & draw weights via EcologicalInterfaces
-        draws = parameter_draws(w; n_draws=200, rng=Xoshiro(7))
+        draws = parameter_draws(w; n_draws = 200, rng = Xoshiro(7))
         @test length(draws.fire_interval) == 200
         @test all(x -> x > 0.0, draws.fire_interval)
-        wts = draw_weights(w; n_draws=200)
+        wts = draw_weights(w; n_draws = 200)
         @test sum(wts) ≈ 1.0
 
         @test_throws ArgumentError fit_fire_regime_weibull([10.0])
