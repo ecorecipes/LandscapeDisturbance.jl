@@ -59,4 +59,37 @@
     @test err5.fn === :disturbance_coarsening_bound
     @test err5.pkg === :ResilienceCore
     @test occursin("ResilienceCore", sprint(showerror, err5))
+
+    err6 = try
+        elevation_grid_from_raster(nothing)
+        nothing
+    catch e
+        e
+    end
+    @test err6 isa MissingDisturbanceExtensionError
+    @test err6.fn === :elevation_grid_from_raster
+    @test err6.pkg === :Rasters
+    @test occursin("Rasters", sprint(showerror, err6))
+
+    err7 = try
+        elevation_grid_to_raster(dem)
+        nothing
+    catch e
+        e
+    end
+    @test err7 isa MissingDisturbanceExtensionError
+    @test err7.fn === :elevation_grid_to_raster
+    @test err7.pkg === :Rasters
+    @test occursin("Rasters", sprint(showerror, err7))
+
+    err8 = try
+        fire_landscape_from_raster_stack(nothing)
+        nothing
+    catch e
+        e
+    end
+    @test err8 isa MissingDisturbanceExtensionError
+    @test err8.fn === :fire_landscape_from_raster_stack
+    @test err8.pkg === :Rasters
+    @test occursin("Rasters", sprint(showerror, err8))
 end

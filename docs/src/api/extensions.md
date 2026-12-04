@@ -22,6 +22,9 @@ post_fire_resistance
 disturbance_risk_scenarios
 disturbance_decision_problem
 disturbance_coarsening_bound
+elevation_grid_from_raster
+elevation_grid_to_raster
+fire_landscape_from_raster_stack
 ```
 
 ## Typed Exception Hierarchy

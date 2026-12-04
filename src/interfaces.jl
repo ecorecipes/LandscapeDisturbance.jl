@@ -543,6 +543,83 @@ function disturbance_coarsening_bound(args...; kwargs...)
     return ext._disturbance_coarsening_bound(args...; kwargs...)
 end
 
+"""
+    elevation_grid_from_raster(r; crs = nothing) -> ElevationGrid
+
+Convert a 2D `Rasters.AbstractRaster` carrying `X` and `Y` dimensions into an immutable
+[`ElevationGrid`](@ref), strictly preserving `LandscapeDisturbance`'s `:north_up`
+orientation (`row 1 = North = ymax`, flipping ascending `Y` axes cleanly without silent
+inversion) alongside grid spacing `(dx, dy)`, lower-left spatial `origin`, and CRS.
+
+Requires `using Rasters` (extension `LandscapeDisturbanceRastersExt`).
+"""
+function elevation_grid_from_raster(args...; kwargs...)
+    ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceRastersExt)
+    ext === nothing &&
+        throw(
+        MissingDisturbanceExtensionError(
+            :elevation_grid_from_raster,
+            :Rasters
+        )
+    )
+    return ext._elevation_grid_from_raster(args...; kwargs...)
+end
+
+"""
+    elevation_grid_to_raster(dem::ElevationGrid; name = :elevation,
+                             descending_y = false) -> Rasters.Raster
+
+Convert a `:north_up` [`ElevationGrid`](@ref) into a 2D `Rasters.Raster` with `X` and `Y`
+cell-centre coordinates, preserving physical North–South alignment (`row 1` of `dem` maps
+to `ymax` under ascending `Y` when `descending_y = false`, or to `ys[1] = ymax` under
+descending GeoTIFF-style `Y` when `descending_y = true`).
+
+Requires `using Rasters` (extension `LandscapeDisturbanceRastersExt`).
+"""
+function elevation_grid_to_raster(args...; kwargs...)
+    ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceRastersExt)
+    ext === nothing &&
+        throw(
+        MissingDisturbanceExtensionError(
+            :elevation_grid_to_raster,
+            :Rasters
+        )
+    )
+    return ext._elevation_grid_to_raster(args...; kwargs...)
+end
+
+"""
+    fire_landscape_from_raster_stack(rs;
+                                     fuel_layer = :fuel_ids,
+                                     elevation_layer = :elevation,
+                                     moisture_dead_layer = :moisture_dead,
+                                     moisture_live_layer = :moisture_live,
+                                     fuel_break_layer = :fuel_break,
+                                     moisture_dead = 0.06,
+                                     moisture_live = 1.0,
+                                     fuel_catalog = anderson_fuel_models(),
+                                     crs = nothing) -> FireLandscape
+
+Convert a 2D `Rasters.AbstractRasterStack` into an immutable `:north_up`
+[`FireLandscape`](@ref), strictly flipping ascending `Y` axes so that physical North maps
+to row `1` across every layer (`fuel_ids` and optional `elevation`, `moisture_dead`,
+`moisture_live`, and `fuel_break`). Missing or `NaN` entries in `fuel_layer` map to
+non-burnable fuel code `0` (fuel break).
+
+Requires `using Rasters` (extension `LandscapeDisturbanceRastersExt`).
+"""
+function fire_landscape_from_raster_stack(args...; kwargs...)
+    ext = Base.get_extension(LandscapeDisturbance, :LandscapeDisturbanceRastersExt)
+    ext === nothing &&
+        throw(
+        MissingDisturbanceExtensionError(
+            :fire_landscape_from_raster_stack,
+            :Rasters
+        )
+    )
+    return ext._fire_landscape_from_raster_stack(args...; kwargs...)
+end
+
 # ==============================================================================
 # 4. Tables.jl Interfaces
 # ==============================================================================

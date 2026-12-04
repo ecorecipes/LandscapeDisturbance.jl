@@ -18,6 +18,7 @@ using Tables
     using HiGHS: HiGHS
     using JSON: JSON
     using LandscapeConnectivity: LandscapeConnectivity
+    using Rasters: Rasters
     using ResilienceCore: ResilienceCore
 
     include("test_wildfire.jl")

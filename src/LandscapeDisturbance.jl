@@ -40,8 +40,8 @@ Provides:
   [`FuelBreakAction`](@ref), [`PrescribedBurnAction`](@ref),
   [`RiparianBufferAction`](@ref), [`WatershedRunoffProblem`](@ref), and
   [`DisturbanceManagementProblem`](@ref) implementing `EcologicalInterfaces`, plus optional
-  extensions for `LandscapeConnectivity`, `ConservationPlanning`, `DecisionAnalysis`, and
-  `ResilienceCore`.
+  extensions for `LandscapeConnectivity`, `ConservationPlanning`, `DecisionAnalysis`,
+  `ResilienceCore`, and `Rasters`.
 """
 module LandscapeDisturbance
 
@@ -91,7 +91,9 @@ export fit_markov_lucc, project_markov_lucc, project_markov_trajectory,
 export FuelBreakAction, PrescribedBurnAction, RiparianBufferAction,
     WatershedRunoffProblem, DisturbanceManagementProblem
 export hydrology_to_river_network, post_fire_resistance, disturbance_risk_scenarios,
-    disturbance_decision_problem, disturbance_coarsening_bound
+    disturbance_decision_problem, disturbance_coarsening_bound,
+    elevation_grid_from_raster, elevation_grid_to_raster,
+    fire_landscape_from_raster_stack
 
 include("errors.jl")
 include("utils.jl")

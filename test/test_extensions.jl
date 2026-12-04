@@ -306,4 +306,162 @@
         rm = disturbance_recovery_metrics([10.0, 10.0, 4.0, 7.0, 9.8, 10.0], 3)
         @test ResilienceCore.derivation_ledger(rm) isa ResilienceCore.ModelLedger
     end
+
+    @testset "RastersExt: :north_up ElevationGrid and FireLandscape round-trips" begin
+        # DEM sloping strictly Southward: row 1 (North) = 500 m, row 4 (South) = 200 m
+        Z_north = Float64[
+            500.0 510.0 520.0 530.0 540.0;
+            400.0 410.0 420.0 430.0 440.0;
+            300.0 310.0 320.0 330.0 340.0;
+            200.0 210.0 220.0 230.0 240.0
+        ]
+        dem = ElevationGrid(
+            Z_north; dx = 30.0, dy = 40.0, origin = (500.0, 1000.0), crs = "EPSG:32613"
+        )
+        @test spatial_orientation(dem) === :north_up
+
+        # Default export uses ascending Y: physical North (row 1 = 500..540) maps to highest Y (index 4)
+        r_asc = elevation_grid_to_raster(dem)
+        @test r_asc isa Rasters.AbstractRaster
+        @test size(r_asc) == (5, 4)  # (X, Y)
+        @test r_asc[1, 4] == 500.0   # NW corner -> (xmin, ymax)
+        @test r_asc[5, 4] == 540.0   # NE corner -> (xmax, ymax)
+        @test r_asc[1, 1] == 200.0   # SW corner -> (xmin, ymin)
+        @test r_asc[5, 1] == 240.0   # SE corner -> (xmax, ymin)
+
+        # Round-trip from ascending-Y Raster flips cleanly back to exact :north_up ElevationGrid
+        dem_rt_asc = elevation_grid_from_raster(r_asc)
+        @test dem_rt_asc == dem
+        @test spatial_orientation(dem_rt_asc) === :north_up
+        @test spatial_crs(dem_rt_asc) == "EPSG:32613"
+        @test isapprox(spatial_extent(dem_rt_asc).xmin, 500.0; atol = 1.0e-12)
+        @test isapprox(spatial_extent(dem_rt_asc).ymin, 1000.0; atol = 1.0e-12)
+
+        # Descending-Y (GeoTIFF-style) export & round-trip preserve exact North without double-flip
+        r_desc = elevation_grid_to_raster(dem; descending_y = true)
+        @test r_desc[1, 1] == 500.0  # NW corner -> (xmin, ymax = ys[1])
+        @test r_desc[1, 4] == 200.0  # SW corner -> (xmin, ymin = ys[4])
+        dem_rt_desc = elevation_grid_from_raster(r_desc)
+        @test dem_rt_desc == dem
+
+        # Physical hydrology sanity check: slope aspect on round-tripped DEM matches identically
+        t_orig = terrain_slope_aspect(dem; units = :degrees)
+        t_rt = terrain_slope_aspect(dem_rt_asc; units = :degrees)
+        @test isapprox(t_rt.slope, t_orig.slope; atol = 1.0e-12)
+        @test isapprox(t_rt.dzdy, t_orig.dzdy; atol = 1.0e-12)
+        @test all(>(0.0), t_rt.dzdy)  # elevation increases toward North
+
+        # Square (Y, X)-ordered ascending-Y Raster flips rows without silent transpose
+        Z_sq = Float64[10.0 20.0 30.0; 40.0 50.0 60.0; 70.0 80.0 90.0]
+        r_sq = Rasters.Raster(
+            Z_sq,
+            (
+                Rasters.Y(range(5.0; step = 10.0, length = 3)),
+                Rasters.X(range(5.0; step = 10.0, length = 3)),
+            )
+        )
+        dem_sq = elevation_grid_from_raster(r_sq)
+        @test dem_sq.elevation == reverse(Z_sq; dims = 1)
+
+        # Missing / NaN elevation entries raise HydrologyError
+        r_miss = Rasters.Raster(
+            Union{Missing, Float64}[1.0 missing; 3.0 4.0],
+            (Rasters.X([0.5, 1.5]), Rasters.Y([0.5, 1.5]))
+        )
+        @test_throws HydrologyError elevation_grid_from_raster(r_miss)
+
+        # FireLandscape from ascending-Y RasterStack vs descending-Y RasterStack
+        ny, nx = size(Z_north)
+        xs = range(500.0 + 15.0; step = 30.0, length = nx)
+        ys_asc = range(1000.0 + 20.0; step = 40.0, length = ny)
+        ys_desc = reverse(ys_asc)
+        # Desired :north_up fuel_ids: row 1 (North) = 10, row 2 = 8, row 3 = 0 (break), row 4 (South) = 1
+        fids_north = Int[
+            10 10 10 10 10;
+            8 8 8 8 8;
+            0 0 0 0 0;
+            1 1 1 1 1
+        ]
+        md_north = fill(0.08, ny, nx)
+        md_north[1, :] .= 0.12
+        ml_north = fill(0.95, ny, nx)
+        fb_north = falses(ny, nx)
+        fb_north[3, :] .= true
+
+        # Ascending-Y stack stores row 1 = South (reversed rows relative to :north_up)
+        rs_asc = Rasters.RasterStack(
+            (
+                fuel_ids = Rasters.Raster(
+                    permutedims(reverse(fids_north; dims = 1), (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_asc));
+                    crs = Rasters.EPSG(32613)
+                ),
+                elevation = r_asc,
+                moisture_dead = Rasters.Raster(
+                    permutedims(reverse(md_north; dims = 1), (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_asc))
+                ),
+                moisture_live = Rasters.Raster(
+                    permutedims(reverse(ml_north; dims = 1), (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_asc))
+                ),
+                fuel_break = Rasters.Raster(
+                    permutedims(reverse(fb_north; dims = 1), (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_asc))
+                ),
+            )
+        )
+        fl_asc = fire_landscape_from_raster_stack(rs_asc)
+        @test fl_asc isa FireLandscape
+        @test spatial_orientation(fl_asc) === :north_up
+        @test fl_asc.fuel_ids == fids_north
+        @test fl_asc.elevation == Z_north
+        @test fl_asc.moisture_dead == md_north
+        @test fl_asc.moisture_live == ml_north
+        @test fl_asc.fuel_break == fb_north
+        @test fl_asc.dx == 30.0 && fl_asc.dy == 40.0
+        @test fl_asc.origin == (500.0, 1000.0)
+        @test spatial_crs(fl_asc) == "EPSG:32613"
+
+        # Descending-Y stack gives byte-identical FireLandscape
+        rs_desc = Rasters.RasterStack(
+            (
+                fuel_ids = Rasters.Raster(
+                    permutedims(fids_north, (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_desc));
+                    crs = Rasters.EPSG(32613)
+                ),
+                elevation = r_desc,
+                moisture_dead = Rasters.Raster(
+                    permutedims(md_north, (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_desc))
+                ),
+                moisture_live = Rasters.Raster(
+                    permutedims(ml_north, (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_desc))
+                ),
+                fuel_break = Rasters.Raster(
+                    permutedims(fb_north, (2, 1)),
+                    (Rasters.X(xs), Rasters.Y(ys_desc))
+                ),
+            )
+        )
+        fl_desc = fire_landscape_from_raster_stack(rs_desc)
+        @test fl_desc == fl_asc
+
+        # Missing fuel_ids layer raises FuelModelError; missing cell becomes non-burnable fuel break (0)
+        rs_bad = Rasters.RasterStack((; elevation = r_asc))
+        @test_throws FuelModelError fire_landscape_from_raster_stack(rs_bad)
+        rs_miss_fuel = Rasters.RasterStack(
+            (;
+                fuel_ids = Rasters.Raster(
+                    Union{Missing, Int}[1 missing; 4 10],
+                    (Rasters.X([0.5, 1.5]), Rasters.Y([0.5, 1.5]))
+                ),
+            )
+        )
+        fl_mf = fire_landscape_from_raster_stack(rs_miss_fuel)
+        @test fl_mf.fuel_ids[1, 1] == 0   # (x=1, y=2 = North) flipped to row 1, col 1
+        @test fl_mf.fuel_break[1, 1]
+    end
 end
