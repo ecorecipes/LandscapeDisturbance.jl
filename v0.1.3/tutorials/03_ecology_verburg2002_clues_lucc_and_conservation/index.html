@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning · LandscapeDisturbance.jl</title><meta name="title" content="Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning · LandscapeDisturbance.jl"/><meta property="og:title" content="Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning · LandscapeDisturbance.jl"/><meta property="twitter:title" content="Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning · LandscapeDisturbance.jl"/><meta name="description" content="Documentation for LandscapeDisturbance.jl."/><meta property="og:description" content="Documentation for LandscapeDisturbance.jl."/><meta property="twitter:description" content="Documentation for LandscapeDisturbance.jl."/><meta property="og:url" content="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/03_ecology_verburg2002_clues_lucc_and_conservation/"/><meta property="twitter:url" content="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/03_ecology_verburg2002_clues_lucc_and_conservation/"/><link rel="canonical" href="https://ecorecipes.github.io/LandscapeDisturbance.jl/tutorials/03_ecology_verburg2002_clues_lucc_and_conservation/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">LandscapeDisturbance.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Case Studies &amp; Tutorials</span><ul><li><a class="tocitem" href="../01_ecology_rothermel1972_wildfire_and_fuel_breaks/">Surface wildfire physics (Rothermel 1972; Finney 2002), strategic fuel treatments, and post-fire connectivity</a></li><li><a class="tocitem" href="../02_ecology_tarboton1997_catchment_hydrology_and_runoff/">Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a></li><li class="is-active"><a class="tocitem" href>Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning</a><ul class="internal"><li><a class="tocitem" href="#About-this-case-study"><span>About this case study</span></a></li><li><a class="tocitem" href="#Part-1:-Empirical-Markov-LUCC-transitions-over-30-years"><span>Part 1: Empirical Markov LUCC transitions over 30 years</span></a></li><li><a class="tocitem" href="#Part-2:-Verburg-et-al.-(2002)-CLUE-S-spatial-land-use-allocation"><span>Part 2: Verburg et al. (2002) CLUE-S spatial land-use allocation</span></a></li><li><a class="tocitem" href="#Part-3:-Weibull-fire-return-interval-risk-and-ecosystem-recovery-debt"><span>Part 3: Weibull fire-return-interval risk &amp; ecosystem recovery debt</span></a></li><li><a class="tocitem" href="#Part-4:-Multi-scenario-robust-reserve-selection-(ConservationPlanning.jl)"><span>Part 4: Multi-scenario robust reserve selection (<code>ConservationPlanning.jl</code>)</span></a></li><li><a class="tocitem" href="#Summary"><span>Summary</span></a></li></ul></li></ul></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/wildfire/">Wildfire physics, MTT spread and Weibull regimes</a></li><li><a class="tocitem" href="../../api/hydrology/">Catchment hydrology, terrain routing and runoff</a></li><li><a class="tocitem" href="../../api/lucc/">Land-use change (LUCC) and disturbance recovery</a></li><li><a class="tocitem" href="../../api/extensions/">Ecosystem interfaces, extensions and exceptions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Case Studies &amp; Tutorials</a></li><li class="is-active"><a href>Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/LandscapeDisturbance.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/LandscapeDisturbance.jl/blob/main/docs/src/tutorials/03_ecology_verburg2002_clues_lucc_and_conservation.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Spatial-land-use-change-(Verburg-et-al.-2002-CLUE-S),-Weibull-fire-regimes,-and-robust-conservation-planning"><a class="docs-heading-anchor" href="#Spatial-land-use-change-(Verburg-et-al.-2002-CLUE-S),-Weibull-fire-regimes,-and-robust-conservation-planning">Spatial land-use change (Verburg et al. 2002 CLUE-S), Weibull fire regimes, and robust conservation planning</a><a id="Spatial-land-use-change-(Verburg-et-al.-2002-CLUE-S),-Weibull-fire-regimes,-and-robust-conservation-planning-1"></a><a class="docs-heading-anchor-permalink" href="#Spatial-land-use-change-(Verburg-et-al.-2002-CLUE-S),-Weibull-fire-regimes,-and-robust-conservation-planning" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#about-this-case-study">About this case study</a></li><li><a href="#part-1-empirical-markov-lucc-transitions-over-30-years">Part 1: Empirical Markov LUCC transitions over 30 years</a></li><li><a href="#part-2-verburg-et-al-2002-clue-s-spatial-land-use-allocation">Part 2: Verburg et al. (2002) CLUE-S spatial land-use allocation</a></li><li><a href="#part-3-weibull-fire-return-interval-risk--ecosystem-recovery-debt">Part 3: Weibull fire-return-interval risk &amp; ecosystem recovery debt</a></li><li><a href="#part-4-multi-scenario-robust-reserve-selection-conservationplanningjl">Part 4: Multi-scenario robust reserve selection (<code>ConservationPlanning.jl</code>)</a></li><li><a href="#summary">Summary</a></li></ul><h2 id="About-this-case-study"><a class="docs-heading-anchor" href="#About-this-case-study">About this case study</a><a id="About-this-case-study-1"></a><a class="docs-heading-anchor-permalink" href="#About-this-case-study" title="Permalink"></a></h2><p>Long-term reserve networks face compound landscape disturbances — gradual land-use / land-cover change (LUCC) driven by agricultural expansion or forest recovery, overlaid with recurrent stochastic wildfires:</p><ol><li><strong>Verburg et al. (2002)</strong> (<em>“Modeling the spatial dynamics of  regional land use: the CLUE-S model”</em>, <em>Environmental Management</em>  30:391–405) couple non-spatial land-use demands (here projected by  empirical Markov chains) with spatially explicit suitability layers,  conversion elasticities, and transition restrictions via iterative  competitive-advantage multipliers.</li><li><strong>Johnson &amp; Gutsell (1994)</strong> (<em>“Fire frequency models, methods and  interpretations”</em>, <em>Advances in Ecological Research</em> 25:239–287)  model stand-level fire-return intervals with maximum-likelihood  Weibull survival distributions, capturing age-dependent flammability  (<span>$c &gt; 1$</span>) and right-censored stand ages.</li><li><strong>Moreno-Mateos et al. (2017)</strong> and <strong>Ingrisch &amp; Bahn (2018)</strong>  summarise post-disturbance ecosystem trajectories through resistance  drop, engineering recovery time, latitude, and cumulative recovery  debt.</li></ol><p>This case study couples all three frameworks live in <code>LandscapeDisturbance.jl</code> over a 30-year horizon on a <span>$20 \times 20$</span> conservation planning landscape (<span>$400$</span> planning units), comparing an <strong>Agricultural Expansion</strong> pathway against a <strong>Reforestation</strong> pathway and flowing the resulting spatial persistence scenarios directly into <code>ConservationPlanning.jl</code> (<code>with_scenarios</code>) for exact mixed-integer linear programming (<code>HiGHS</code>) robust reserve design.</p><h2 id="Part-1:-Empirical-Markov-LUCC-transitions-over-30-years"><a class="docs-heading-anchor" href="#Part-1:-Empirical-Markov-LUCC-transitions-over-30-years">Part 1: Empirical Markov LUCC transitions over 30 years</a><a id="Part-1:-Empirical-Markov-LUCC-transitions-over-30-years-1"></a><a class="docs-heading-anchor-permalink" href="#Part-1:-Empirical-Markov-LUCC-transitions-over-30-years" title="Permalink"></a></h2><p>We consider a <span>$20 \times 20$</span> mixed conservation region (<span>$400$</span> planning units) with four land-cover classes: <code>1 = Forest</code>, <code>2 = Shrubland</code>, <code>3 = Agriculture</code>, and <code>4 = Urban</code>. From two historical decadal land-cover surveys (<span>$t_0 = 2000$</span>, <span>$t_1 = 2010$</span>), we fit an empirical Markov transition model via <code>fit_markov_lucc</code> and project class areas across three decades (30 years, 3 decadal steps) under two contrasting macroeconomic scenarios:</p><ul><li><strong>Agricultural expansion (BAU)</strong>: empirical decadal transition matrix driven by active forest clearing and urban fringe growth.</li><li><strong>Reforestation policy</strong>: policy transition matrix curbing forest clearing and promoting marginal-agriculture succession back to shrubland and secondary forest.</li></ul><pre><code class="language-julia hljs">using ConservationPlanning
+using HiGHS
+using LandscapeDisturbance
+using Plots
+using Random
+using ResilienceCore
+using Statistics
+include(joinpath(&quot;..&quot;, &quot;_common.jl&quot;))
+
+ny, nx = 20, 20
+N = ny * nx
+
+# Historical 2000 land-cover map: western highland forest, central shrubland/ag, eastern urban edge
+map_2000 = Matrix{Int}(undef, ny, nx)
+for c in 1:nx, r in 1:ny
+    if c &lt;= 9
+        map_2000[r, c] = 1        # Forest
+    elseif c &lt;= 14
+        map_2000[r, c] = (r &lt;= 12) ? 2 : 3   # Shrubland / Agriculture
+    elseif c &lt;= 18
+        map_2000[r, c] = 3        # Agriculture
+    else
+        map_2000[r, c] = 4        # Urban
+    end
+end
+
+# Synthetic 2010 observed map reflecting 10 years of agricultural &amp; urban expansion
+rng = Xoshiro(2026)
+P_obs_gen = [0.80 0.08 0.10 0.02;
+             0.06 0.72 0.18 0.04;
+             0.03 0.05 0.84 0.08;
+             0.00 0.00 0.01 0.99]
+map_2010 = copy(map_2000)
+for i in eachindex(map_2000)
+    u = map_2000[i]
+    p = P_obs_gen[u, :]
+    r_draw = rand(rng)
+    acc_p = 0.0
+    for k in 1:4
+        acc_p += p[k]
+        if r_draw &lt;= acc_p
+            map_2010[i] = k
+            break
+        end
+    end
+end
+
+mk_bau = fit_markov_lucc(map_2000, map_2010; classes=1:4,
+                         class_names=[:forest, :shrub, :agriculture, :urban])
+
+# Reforestation policy transition matrix (per decade)
+P_reforest = [0.94 0.04 0.01 0.01;
+              0.24 0.68 0.06 0.02;
+              0.10 0.16 0.71 0.03;
+              0.00 0.00 0.01 0.99]
+
+s_2010 = Float64.(mk_bau.final_counts)
+traj_bau = project_markov_trajectory(mk_bau, s_2010, 3)     # 2010 -&gt; 2020 -&gt; 2030 -&gt; 2040
+traj_ref = project_markov_trajectory(P_reforest, s_2010, 3)
+
+# Verify exact Chapman-Kolmogorov semigroup identity &amp; area conservation
+@assert project_markov_lucc(mk_bau, project_markov_lucc(mk_bau, s_2010, 1), 2) ≈
+        vec(traj_bau[4, :]) atol=1e-12
+@assert sum(traj_bau[4, :]) ≈ N atol=1e-11
+@assert sum(traj_ref[4, :]) ≈ N atol=1e-11
+
+rows_mk = [[String(mk_bau.class_names[k]),
+            round(s_2010[k]; digits=1),
+            round(traj_bau[4, k]; digits=1),
+            round(traj_ref[4, k]; digits=1)] for k in 1:4]
+md_table([&quot;Land-cover class&quot;, &quot;2010 cells&quot;, &quot;2040 Ag-expansion&quot;, &quot;2040 Reforestation&quot;],
+         rows_mk; digits=1)</code></pre><table><tr><th style="text-align: left">Land-cover class</th><th style="text-align: right">2010 cells</th><th style="text-align: right">2040 Ag-expansion</th><th style="text-align: right">2040 Reforestation</th></tr><tr><td style="text-align: left">forest</td><td style="text-align: right">144</td><td style="text-align: right">80.8</td><td style="text-align: right">195.9</td></tr><tr><td style="text-align: left">shrub</td><td style="text-align: right">64</td><td style="text-align: right">55</td><td style="text-align: right">68.4</td></tr><tr><td style="text-align: left">agriculture</td><td style="text-align: right">136</td><td style="text-align: right">156</td><td style="text-align: right">63</td></tr><tr><td style="text-align: left">urban</td><td style="text-align: right">56</td><td style="text-align: right">108.2</td><td style="text-align: right">72.7</td></tr></table><pre><code class="language-julia hljs">decades = [2010, 2020, 2030, 2040]
+p_bau = plot(decades, traj_bau; label=[&quot;Forest&quot; &quot;Shrub&quot; &quot;Agriculture&quot; &quot;Urban&quot;],
+             marker=:circle, xlabel=&quot;Year&quot;, ylabel=&quot;Landscape area (cells)&quot;,
+             title=&quot;Markov 30-year trajectory: Ag expansion&quot;, ylims=(0, 240))
+p_ref = plot(decades, traj_ref; label=[&quot;Forest&quot; &quot;Shrub&quot; &quot;Agriculture&quot; &quot;Urban&quot;],
+             marker=:circle, xlabel=&quot;Year&quot;, ylabel=&quot;Landscape area (cells)&quot;,
+             title=&quot;Markov 30-year trajectory: Reforestation&quot;, ylims=(0, 240))
+plt_mk = plot(p_bau, p_ref; layout=(1, 2), size=(880, 370))
+png_figure(plt_mk)</code></pre><p><img src="../03_ecology_verburg2002_clues_lucc_and_conservation_files/figure-commonmark/cell-3-output-1.png" alt/></p><h2 id="Part-2:-Verburg-et-al.-(2002)-CLUE-S-spatial-land-use-allocation"><a class="docs-heading-anchor" href="#Part-2:-Verburg-et-al.-(2002)-CLUE-S-spatial-land-use-allocation">Part 2: Verburg et al. (2002) CLUE-S spatial land-use allocation</a><a id="Part-2:-Verburg-et-al.-(2002)-CLUE-S-spatial-land-use-allocation-1"></a><a class="docs-heading-anchor-permalink" href="#Part-2:-Verburg-et-al.-(2002)-CLUE-S-spatial-land-use-allocation" title="Permalink"></a></h2><p>We now translate the 2040 non-spatial Markov demands into explicit <span>$20 \times 20$</span> spatial land-cover maps using <code>simulate_clues_lucc</code>, incorporating biophysical suitability maps (elevation/slope favour upland forest; flatter central soils favour agriculture; eastern road proximity favours urban expansion), conversion elasticities (<code>[0.18, 0.08, 0.12, 0.55]</code>), and an irreversible urban conversion rule (<code>transition_allowed[4, 1:3] = false</code>).</p><pre><code class="language-julia hljs">suit_forest = [clamp(0.88 - 0.65 * (c / nx) + 0.10 * sin(0.4 * r) + 0.05 * cos(0.3 * c),
+                     0.02, 0.98) for r in 1:ny, c in 1:nx]
+suit_shrub = [clamp(0.55 + 0.25 * sin(pi * c / nx) - 0.15 * (r / ny) + 0.06 * cos(0.5 * r),
+                    0.02, 0.98) for r in 1:ny, c in 1:nx]
+suit_ag = [clamp(0.20 + 0.60 * sin(pi * (c - 1) / nx) + 0.20 * (r / ny) + 0.04 * sin(0.6 * c),
+                 0.02, 0.98) for r in 1:ny, c in 1:nx]
+suit_urban = [clamp(0.05 + 0.85 * ((c / nx)^2) + 0.06 * (r / ny), 0.01, 0.99)
+              for r in 1:ny, c in 1:nx]
+
+suits = [suit_forest, suit_shrub, suit_ag, suit_urban]
+elas = [0.18, 0.08, 0.12, 0.55]
+allowed = Bool[true true true true;
+               true true true true;
+               true true true true;
+               false false false true]   # urban footprint cannot revert
+
+dem_2040_bau = vec(traj_bau[4, :])
+dem_2040_ref = vec(traj_ref[4, :])
+
+clues_bau = simulate_clues_lucc(map_2010, suits, dem_2040_bau;
+                                elasticity=elas, transition_allowed=allowed, tol=0.01)
+clues_ref = simulate_clues_lucc(map_2010, suits, dem_2040_ref;
+                                elasticity=elas, transition_allowed=allowed, tol=0.01)
+
+println(&quot;CLUE-S Ag-expansion : converged=&quot;, clues_bau.converged,
+        &quot;, iters=&quot;, clues_bau.iterations,
+        &quot;, max rel err=&quot;, round(100 * maximum(abs.(clues_bau.relative_errors)); digits=2),
+        &quot;%, changed=&quot;, round(100 * clues_bau.change_fraction; digits=1), &quot;%&quot;)
+println(&quot;CLUE-S Reforestation: converged=&quot;, clues_ref.converged,
+        &quot;, iters=&quot;, clues_ref.iterations,
+        &quot;, max rel err=&quot;, round(100 * maximum(abs.(clues_ref.relative_errors)); digits=2),
+        &quot;%, changed=&quot;, round(100 * clues_ref.change_fraction; digits=1), &quot;%&quot;)
+
+cmap_lu = cgrad([:forestgreen, :yellowgreen, :gold, :slategray], 4; categorical=true)
+p_m0 = heatmap(map_2010; yflip=true, aspect_ratio=:equal, c=cmap_lu, clims=(0.5, 4.5),
+               title=&quot;2010 Baseline&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;, colorbar=false)
+p_mb = heatmap(clues_bau.allocated_map; yflip=true, aspect_ratio=:equal, c=cmap_lu,
+               clims=(0.5, 4.5), title=&quot;2040 Ag expansion&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;,
+               colorbar=false)
+p_mr = heatmap(clues_ref.allocated_map; yflip=true, aspect_ratio=:equal, c=cmap_lu,
+               clims=(0.5, 4.5), title=&quot;2040 Reforestation&quot;, xlabel=&quot;East&quot;, ylabel=&quot;South&quot;,
+               colorbar_title=&quot;1:For 2:Shr 3:Ag 4:Urb&quot;)
+plt_clues = plot(p_m0, p_mb, p_mr; layout=(1, 3), size=(940, 320))
+png_figure(plt_clues)</code></pre><pre><code class="nohighlight hljs">CLUE-S Ag-expansion : converged=true, iters=13, max rel err=0.81%, changed=41.8%
+CLUE-S Reforestation: converged=true, iters=7, max rel err=0.97%, changed=25.2%</code></pre><p><img src="../03_ecology_verburg2002_clues_lucc_and_conservation_files/figure-commonmark/cell-4-output-2.png" alt/></p><h2 id="Part-3:-Weibull-fire-return-interval-risk-and-ecosystem-recovery-debt"><a class="docs-heading-anchor" href="#Part-3:-Weibull-fire-return-interval-risk-and-ecosystem-recovery-debt">Part 3: Weibull fire-return-interval risk &amp; ecosystem recovery debt</a><a id="Part-3:-Weibull-fire-return-interval-risk-and-ecosystem-recovery-debt-1"></a><a class="docs-heading-anchor-permalink" href="#Part-3:-Weibull-fire-return-interval-risk-and-ecosystem-recovery-debt" title="Permalink"></a></h2><p>Land-use change is not the only threat to protected stands: historical fire-scar records from the upland forest belt (14 complete fire-return intervals plus 4 right-censored old-growth stands) obey an age-increasing Weibull hazard (<strong>Johnson &amp; Gutsell 1994</strong>). We fit the exact right-censored Weibull MLE with <code>fit_fire_regime_weibull</code>, compute 30-year conditional burn probabilities for young vs. mature stands, and evaluate post-fire canopy recovery metrics (<code>disturbance_recovery_metrics</code>) contrasting a mild prescribed fire against a severe crown-scorching wildfire.</p><pre><code class="language-julia hljs">fri_obs = [16.0, 21.0, 24.5, 29.0, 33.0, 36.5, 40.0, 44.0, 49.0, 54.0, 61.0, 68.0, 74.0,
+           85.0, 52.0, 65.0, 78.0, 92.0]
+fri_cens = vcat(falses(14), trues(4))
+
+regime = fit_fire_regime_weibull(fri_obs; censored=fri_cens)
+p_burn_young = fire_burn_probability(regime, 30.0; age=5.0)
+p_burn_old = fire_burn_probability(regime, 30.0; age=55.0)
+
+# Post-fire canopy biomass recovery (years 0..25, disturbance at year 5 -&gt; index 6)
+yrs = collect(0:25)
+ts_mild = [i &lt;= 5 ? 100.0 : 100.0 - 28.0 * exp(-0.38 * (i - 6)) for i in 1:26]
+ts_severe = [i &lt;= 5 ? 100.0 : 100.0 - 78.0 * exp(-0.14 * (i - 6)) for i in 1:26]
+
+rec_mild = disturbance_recovery_metrics(ts_mild, 6; recovery_fraction=0.95, dt=1.0)
+rec_severe = disturbance_recovery_metrics(ts_severe, 6; recovery_fraction=0.95, dt=1.0)
+
+rows_rec = [
+    [&quot;Weibull fire cycle (scale b, yr)&quot;, round(regime.scale; digits=2), &quot;-&quot;],
+    [&quot;Weibull shape c (&gt;1 age-increasing)&quot;, round(regime.shape; digits=3), &quot;-&quot;],
+    [&quot;Mean / Median FRI (yr)&quot;, &quot;$(round(regime.mean_interval; digits=1)) / $(round(regime.median_interval; digits=1))&quot;, &quot;-&quot;],
+    [&quot;30-yr burn prob (age 5 vs 55 yr)&quot;, &quot;$(round(100 * p_burn_young; digits=1))% vs $(round(100 * p_burn_old; digits=1))%&quot;, &quot;-&quot;],
+    [&quot;Resistance drop (biomass units)&quot;, round(rec_mild.resistance_drop; digits=1),
+     round(rec_severe.resistance_drop; digits=1)],
+    [&quot;95% recovery time (yr)&quot;, round(rec_mild.recovery_time; digits=1),
+     rec_severe.recovered ? round(rec_severe.recovery_time; digits=1) : &quot;&gt; 20 (unrecovered)&quot;],
+    [&quot;Recovery debt (Moreno-Mateos 2017)&quot;, round(rec_mild.recovery_debt; digits=1),
+     round(rec_severe.recovery_debt; digits=1)],
+]
+md_table([&quot;Metric&quot;, &quot;Mild fire / Fire regime&quot;, &quot;Severe wildfire&quot;], rows_rec; digits=2)</code></pre><table><tr><th style="text-align: left">Metric</th><th style="text-align: right">Mild fire / Fire regime</th><th style="text-align: right">Severe wildfire</th></tr><tr><td style="text-align: left">Weibull fire cycle (scale b, yr)</td><td style="text-align: right">63.31</td><td style="text-align: right">-</td></tr><tr><td style="text-align: left">Weibull shape c (\&gt;1 age-increasing)</td><td style="text-align: right">2.11</td><td style="text-align: right">-</td></tr><tr><td style="text-align: left">Mean / Median FRI (yr)</td><td style="text-align: right">56.1 / 53.2</td><td style="text-align: right">-</td></tr><tr><td style="text-align: left">30-yr burn prob (age 5 vs 55 yr)</td><td style="text-align: right">24.5% vs 67.4%</td><td style="text-align: right">-</td></tr><tr><td style="text-align: left">Resistance drop (biomass units)</td><td style="text-align: right">28</td><td style="text-align: right">78</td></tr><tr><td style="text-align: left">95% recovery time (yr)</td><td style="text-align: right">8</td><td style="text-align: right">\&gt; 20 (unrecovered)</td></tr><tr><td style="text-align: left">Recovery debt (Moreno-Mateos 2017)</td><td style="text-align: right">88.5</td><td style="text-align: right">565.5</td></tr></table><pre><code class="language-julia hljs">plt_rec = plot(yrs, ts_mild; label=&quot;Mild surface fire (debt = $(round(rec_mild.recovery_debt; digits=0)))&quot;,
+               xlabel=&quot;Years&quot;, ylabel=&quot;Canopy biomass (% of baseline)&quot;,
+               title=&quot;Post-fire resistance, recovery time, and recovery debt&quot;)
+plot!(plt_rec, yrs, ts_severe;
+      label=&quot;Severe wildfire (debt = $(round(rec_severe.recovery_debt; digits=0)))&quot;)
+hline!(plt_rec, [95.0]; linestyle=:dash, color=:gray, label=&quot;95% recovery reference&quot;)
+png_figure(plt_rec)</code></pre><p><img src="../03_ecology_verburg2002_clues_lucc_and_conservation_files/figure-commonmark/cell-6-output-1.png" alt/></p><h2 id="Part-4:-Multi-scenario-robust-reserve-selection-(ConservationPlanning.jl)"><a class="docs-heading-anchor" href="#Part-4:-Multi-scenario-robust-reserve-selection-(ConservationPlanning.jl)">Part 4: Multi-scenario robust reserve selection (<code>ConservationPlanning.jl</code>)</a><a id="Part-4:-Multi-scenario-robust-reserve-selection-(ConservationPlanning.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#Part-4:-Multi-scenario-robust-reserve-selection-(ConservationPlanning.jl)" title="Permalink"></a></h2><p>Finally, we connect our LUCC and wildfire forecasts live into <strong><code>ConservationPlanning.jl</code></strong> for three threatened biodiversity features across the <span>$400$</span> planning units:</p><ul><li><strong>Feature 1 (<code>old_forest_owl</code>)</strong>: strictly forest-dependent, highly sensitive to both deforestation and wildfire (<span>$\alpha_1 = 0.95$</span>).</li><li><strong>Feature 2 (<code>chaparral_warbler</code>)</strong>: inhabits forest and shrubland, moderately sensitive to fire (<span>$\alpha_2 = 0.70$</span>).</li><li><strong>Feature 3 (<code>riparian_salamander</code>)</strong>: concentrated along central-north upland streams, sensitive to habitat conversion (<span>$\alpha_3 = 0.85$</span>).</li></ul><p>We construct four combined 2040 persistence scenarios via <code>disturbance_risk_scenarios</code> (attaching them to <code>ConservationProblem</code> via <code>ConservationPlanning.with_scenarios</code>):</p><ol><li><code>ag_expansion_lucc</code>: 2040 CLUE-S Agricultural Expansion map (habitat  classes <code>{1, 2}</code>).</li><li><code>reforestation_lucc</code>: 2040 CLUE-S Reforestation map (habitat classes  <code>{1, 2}</code>).</li><li><code>upland_wildfire</code>: severe anisotropic MTT wildfire igniting in the  northwest uplands (weighted by the Weibull 30-year burn hazard!).</li><li><code>compound_ag_fire</code>: simultaneous Agricultural Expansion plus upland  wildfire.</li></ol><p>We solve two exact MILPs via <code>HiGHS.Optimizer</code> under a fixed conservation budget of <span>$B = 90$</span> cost units: (a) a <strong>Naive baseline</strong> plan ignoring future disturbance (<code>MinShortfallObjective</code>), and (b) a <strong>Disturbance-robust</strong> plan minimising worst-case shortfall across all four future scenarios (<code>RobustMinShortfallObjective</code>).</p><pre><code class="language-julia hljs"># Baseline biodiversity representation across the 400 planning units
+rep_base = zeros(Float64, N, 3)
+costs_pu = zeros(Float64, N)
+lin = LinearIndices((ny, nx))
+for c in 1:nx, r in 1:ny
+    i = lin[r, c]
+    lu = map_2010[r, c]
+    # Forest owl: western/northern intact forest
+    rep_base[i, 1] = lu == 1 ? (0.4 + 0.6 * (1.0 - r / (ny + 1))) : 0.05
+    # Shrubland/forest warbler: central &amp; northern mosaic
+    rep_base[i, 2] = (lu in (1, 2)) ? (0.3 + 0.7 * sin(pi * c / nx)) : 0.08
+    # Riparian salamander: mid-west to north-east headwater corridor
+    rep_base[i, 3] = (lu in (1, 2)) ? exp(-((r - 7.0)^2) / 36.0) : 0.10
+    # Land acquisition cost increases sharply near eastern urban edge
+    costs_pu[i] = 0.6 + 2.4 * ((c / nx)^2)
+end
+
+# Simulate an upland wildfire across the 20x20 landscape
+fuel_lu = [map_2010[r, c] == 1 ? 10 :
+           map_2010[r, c] == 2 ? 4 :
+           map_2010[r, c] == 3 ? 1 : 0 for r in 1:ny, c in 1:nx]
+fl_cons = FireLandscape(fuel_lu; dx=120.0, dy=120.0, moisture_dead=0.05, moisture_live=0.85)
+fire_upland = simulate_fire_arrival(fl_cons, (5, 3); wind_speed=6.0, wind_dir=-0.25,
+                                    max_time=40.0, directions=16)
+
+# Compound Ag-expansion + wildfire severity risk vector in [0, 1]
+ag_loss = Float64[clues_bau.allocated_map[i] in (1, 2) ? 0.0 : 1.0 for i in 1:N]
+compound_sev = clamp.(max.(ag_loss, vec(fire_upland.burn_severity)), 0.0, 1.0)
+
+prob_base = ConservationProblem(costs_pu, rep_base;
+                                feature_names=[:old_forest_owl, :chaparral_warbler,
+                                               :riparian_salamander],
+                                targets=RelativeTarget(0.35))
+
+# Attach multi-scenario LUCC + wildfire ensemble via LandscapeDisturbanceConservationPlanningExt
+prob_scen = disturbance_risk_scenarios(prob_base,
+                                       [clues_bau, clues_ref, fire_upland, compound_sev];
+                                       sensitivity=[0.95, 0.70, 0.85],
+                                       habitat_classes=[1, 2],
+                                       scenario_names=[:ag_expansion, :reforestation,
+                                                       :upland_wildfire, :compound_ag_fire],
+                                       scenario_weights=[0.30, 0.25, 0.25, 0.20])
+
+budget = 90.0
+sol_naive = solve_plan(prob_base, MinShortfallObjective(budget); optimizer=HiGHS.Optimizer)
+sol_robust = solve_plan(prob_scen, RobustMinShortfallObjective(budget);
+                        optimizer=HiGHS.Optimizer)
+
+# Evaluate worst-case and scenario-by-scenario target shortfalls of both reserve networks
+t_abs = resolve_targets(prob_base)
+function scenario_shortfall(R_mat, x, targets)
+    achieved = vec(R_mat&#39; * x)
+    return sum(max.(0.0, targets .- achieved) ./ max.(1e-9, targets))
+end
+
+rows_cp = Any[]
+for (s, nm) in enumerate(prob_scen.scenario_names)
+    Rs = prob_scen.scenarios[s]
+    sf_n = scenario_shortfall(Rs, sol_naive.selected, t_abs)
+    sf_r = scenario_shortfall(Rs, sol_robust.selected, t_abs)
+    red_str = sf_n &lt; 1e-6 ? &quot;-&quot; : round(100 * (sf_n - sf_r) / sf_n; digits=1)
+    push!(rows_cp, [nm, round(sf_n; digits=3), round(sf_r; digits=3), red_str])
+end
+max_n = maximum(scenario_shortfall(Rs, sol_naive.selected, t_abs)
+                for Rs in prob_scen.scenarios)
+max_r = maximum(scenario_shortfall(Rs, sol_robust.selected, t_abs)
+                for Rs in prob_scen.scenarios)
+push!(rows_cp, [&quot;Worst-case across scenarios&quot;, round(max_n; digits=3),
+                round(max_r; digits=3),
+                round(100 * (max_n - max_r) / max(max_n, 1e-9); digits=1)])
+
+md_table([&quot;2040 Disturbance scenario&quot;, &quot;Naive plan shortfall&quot;,
+          &quot;Robust plan shortfall&quot;, &quot;Shortfall reduction (%)&quot;], rows_cp; digits=2)</code></pre><table><tr><th style="text-align: left">2040 Disturbance scenario</th><th style="text-align: right">Naive plan shortfall</th><th style="text-align: right">Robust plan shortfall</th><th style="text-align: right">Shortfall reduction (%)</th></tr><tr><td style="text-align: left"><code>ag_expansion</code></td><td style="text-align: right">0.88</td><td style="text-align: right">0</td><td style="text-align: right">100</td></tr><tr><td style="text-align: left"><code>reforestation</code></td><td style="text-align: right">0</td><td style="text-align: right">0</td><td style="text-align: right">100</td></tr><tr><td style="text-align: left"><code>upland_wildfire</code></td><td style="text-align: right">0.02</td><td style="text-align: right">0</td><td style="text-align: right">100</td></tr><tr><td style="text-align: left"><code>compound_ag_fire</code></td><td style="text-align: right">0.93</td><td style="text-align: right">0</td><td style="text-align: right">100</td></tr><tr><td style="text-align: left">Worst-case across scenarios</td><td style="text-align: right">0.93</td><td style="text-align: right">0</td><td style="text-align: right">100</td></tr></table><pre><code class="language-julia hljs">sel_n = reshape(sol_naive.selected, ny, nx)
+sel_r = reshape(sol_robust.selected, ny, nx)
+
+p_rn = heatmap(sel_n; yflip=true, aspect_ratio=:equal, c=:Greens, clims=(0, 1),
+               title=&quot;Naive reserve (cost=$(round(sol_naive.cost; digits=1)))&quot;,
+               xlabel=&quot;East&quot;, ylabel=&quot;South&quot;, colorbar=false)
+p_rr = heatmap(sel_r; yflip=true, aspect_ratio=:equal, c=:Greens, clims=(0, 1),
+               title=&quot;Disturbance-robust reserve (cost=$(round(sol_robust.cost; digits=1)))&quot;,
+               xlabel=&quot;East&quot;, ylabel=&quot;South&quot;, colorbar=false)
+p_fs = heatmap(fire_upland.burn_severity; yflip=true, aspect_ratio=:equal, c=:inferno,
+               clims=(0, 1), title=&quot;Upland wildfire burn severity&quot;,
+               xlabel=&quot;East&quot;, ylabel=&quot;South&quot;)
+plt_cp = plot(p_rn, p_rr, p_fs; layout=(1, 3), size=(940, 320))
+png_figure(plt_cp)</code></pre><p><img src="../03_ecology_verburg2002_clues_lucc_and_conservation_files/figure-commonmark/cell-8-output-1.png" alt/></p><p>The naive reserve concentrates acquisition in the cheapest northwestern forest blocks — precisely where the upland wildfire footprint burns hottest — leaving large post-fire representation shortfalls. By contrast, the disturbance-robust reserve spreads protected parcels into fire-sheltered and reforestation-resilient units, cutting worst-case biodiversity shortfall dramatically at the exact same conservation budget.</p><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><ul><li><strong>Markov + CLUE-S</strong>: <code>fit_markov_lucc</code>, <code>project_markov_lucc</code>, and <code>simulate_clues_lucc</code> reproduce Verburg et al. (2002) demand-constrained spatial land-use trajectories while strictly preserving landscape area and irreversible urban boundaries.</li><li><strong>Weibull FRI &amp; recovery debt</strong>: <code>fit_fire_regime_weibull</code> and <code>disturbance_recovery_metrics</code> quantify age-increasing wildfire hazards and post-fire ecological recovery debt.</li><li><strong>End-to-end conservation integration</strong>: <code>disturbance_risk_scenarios</code> bridges wildfire and LUCC forecasts straight into <code>ConservationPlanning.with_scenarios</code> for exact scenario-robust spatial reserve optimisation.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../02_ecology_tarboton1997_catchment_hydrology_and_runoff/">« Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</a><a class="docs-footer-nextpage" href="../../api/wildfire/">Wildfire physics, MTT spread and Weibull regimes »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 20:27">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
