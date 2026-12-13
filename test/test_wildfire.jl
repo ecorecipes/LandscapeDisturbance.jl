@@ -28,6 +28,12 @@
             load_1h = 0.5, sav_1h = 5000.0, depth = 0.0,
             moisture_extinction = 0.2
         )
+
+        # Anderson (1982) Table 7 FM12 (medium logging slash): 4.01 / 14.03 / 16.53 tons/acre
+        fm12 = anderson_fuel_model(12)
+        @test fm12.load_1h ≈ 4.01 * 0.2241702 atol = 0.002
+        @test fm12.load_10h ≈ 14.03 * 0.2241702 atol = 0.002
+        @test fm12.load_100h ≈ 16.53 * 0.2241702 atol = 0.002
     end
 
     @testset "Rothermel (1972) surface spread physics" begin

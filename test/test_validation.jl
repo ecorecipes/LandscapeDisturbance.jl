@@ -43,7 +43,22 @@ end
         max_ros_abs = 0.0
         max_ir_rel = 0.0
         for tc in cases
-            fm = anderson_fuel_model(Int(tc["fuel_id"]))
+            fid = Int(tc["fuel_id"])
+            fm = anderson_fuel_model(fid)
+            if fid == 12
+                # R Rothermel 1.4.1::SFM_metric has a known typo for FM12 10-h load
+                # (2.144 kg/m^2 instead of Anderson 1982 Table 7's 14.03 t/ac = 3.145 kg/m^2).
+                # Pass R's exact input load here so this test validates the Rothermel physics
+                # engine while anderson_fuel_model(12) holds the published Anderson (1982) value.
+                fm = FuelModel(;
+                    code = fm.code, name = fm.name,
+                    load_1h = fm.load_1h, load_10h = 2.144, load_100h = fm.load_100h,
+                    load_live_herb = fm.load_live_herb, load_live_woody = fm.load_live_woody,
+                    sav_1h = fm.sav_1h, sav_10h = fm.sav_10h, sav_100h = fm.sav_100h,
+                    sav_live_herb = fm.sav_live_herb, sav_live_woody = fm.sav_live_woody,
+                    depth = fm.depth, moisture_extinction = fm.moisture_extinction,
+                )
+            end
             res = rothermel_spread(
                 fm, Float64(tc["moisture_dead"]),
                 Float64(tc["moisture_live"]),
