@@ -213,4 +213,32 @@
         @test_throws ArgumentError fit_fire_regime_weibull([10.0, 10.0, 10.0])
         @test_throws ArgumentError fit_fire_regime_weibull([-1.0, 10.0, 20.0])
     end
+
+    @testset "Anderson (1982) GTR-INT-122 Table 1 fuel-load conversion (ORG-015)" begin
+        # Published oven-dry fuel loads in short tons / acre (1h, 10h, 100h, live_herb, live_woody)
+        ton_ac_to_kg_m2 = 0.224170231
+        published_t_ac = (
+            (1, (0.74, 0.0, 0.0, 0.0, 0.0)),
+            (2, (2.0, 1.0, 0.5, 0.5, 0.0)),
+            (3, (3.01, 0.0, 0.0, 0.0, 0.0)),
+            (4, (5.01, 4.01, 2.0, 0.0, 5.01)),
+            (5, (1.0, 0.5, 0.0, 0.0, 2.0)),
+            (6, (1.5, 2.5, 2.0, 0.0, 0.0)),
+            (7, (1.13, 1.87, 1.5, 0.0, 0.37)),
+            (8, (1.5, 1.0, 2.5, 0.0, 0.0)),
+            (9, (2.92, 0.41, 0.15, 0.0, 0.0)),
+            (10, (3.01, 2.0, 5.01, 0.0, 2.0)),
+            (11, (1.5, 4.51, 5.51, 0.0, 0.0)),
+            (12, (4.01, 14.03, 16.53, 0.0, 0.0)),
+            (13, (7.01, 23.04, 28.05, 0.0, 0.0)),
+        )
+        for (code, loads_t_ac) in published_t_ac
+            fm = anderson_fuel_model(code)
+            actual = (fm.load_1h, fm.load_10h, fm.load_100h, fm.load_live_herb, fm.load_live_woody)
+            expected = loads_t_ac .* ton_ac_to_kg_m2
+            for k in 1:5
+                @test isapprox(actual[k], expected[k]; atol = 0.002)
+            end
+        end
+    end
 end
