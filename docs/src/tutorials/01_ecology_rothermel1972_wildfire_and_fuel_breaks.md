@@ -88,14 +88,14 @@ md_table(["Code", "Anderson fuel model", "Depth (m)", "ROS (m/min)",
 | 2 | `timber_grass_understory` | 0.3 | 17.44 | 653.7 | 1572 | 2.29 |
 | 3 | `tall_grass` | 0.76 | 53.11 | 550 | 7478.6 | 4.69 |
 | 4 | `chaparral` | 1.83 | 35.04 | 2251.7 | 17417.1 | 6.92 |
-| 5 | `brush` | 0.61 | 3.34 | 209.7 | 162.3 | 0.81 |
-| 6 | `dormant_brush` | 0.76 | 15.33 | 409.7 | 1542.3 | 2.27 |
-| 7 | `southern_rough` | 0.76 | 12.65 | 450.4 | 1414 | 2.18 |
+| 5 | `brush` | 0.61 | 10.5 | 500.7 | 1199.1 | 2.02 |
+| 6 | `dormant_brush` | 0.76 | 15.45 | 364 | 1381 | 2.16 |
+| 7 | `southern_rough` | 0.76 | 12.99 | 404.6 | 1300.3 | 2.1 |
 | 8 | `closed_timber_litter` | 0.06 | 0.91 | 172.4 | 32 | 0.38 |
 | 9 | `hardwood_litter` | 0.06 | 4.15 | 446.5 | 286.5 | 1.05 |
 | 10 | `timber_litter_understory` | 0.3 | 3.83 | 1105.5 | 921.9 | 1.79 |
 | 11 | `light_logging_slash` | 0.3 | 2.63 | 443.4 | 378.4 | 1.19 |
-| 12 | `medium_logging_slash` | 0.7 | 5.98 | 1124.1 | 2132.6 | 2.63 |
+| 12 | `medium_logging_slash` | 0.7 | 5.82 | 1258.8 | 2459.6 | 2.81 |
 | 13 | `heavy_logging_slash` | 0.91 | 7 | 1872.9 | 4344.9 | 3.65 |
 
 Tall grass (Model 3, $53.1\text{ m/min}$) and short grass (Model 1,
@@ -152,7 +152,8 @@ the western slope at `(26, 8)` over a 45-minute burning period:
 3.  **Landscape prescribed burn**: proactive fuel reduction
     (`load_multiplier = 0.35`, scaling both load and bed depth
     proportionally to preserve packing ratio $\beta$) across the
-    western-to-central chaparral belt (`cols 12:28`).
+    western-to-central chaparral belt ahead of the ridge break
+    (`cols 13:24`, `rows 4:47`).
 4.  **Combined strategy**: prescribed burn ahead of the strategic ridge
     fuel break.
 
@@ -233,10 +234,10 @@ md_table(["Strategy", "Burned (ha)", "Area reduction (%)", "Perimeter (km)",
 
 | Strategy | Burned (ha) | Area reduction (%) | Perimeter (km) | Mean I_B (kW/m) | Max I_B (kW/m) | Mean severity |
 |:---|---:|---:|---:|---:|---:|---:|
-| No intervention | 76.05 | 0 | 3.84 | 14210.1 | 31595.7 | 0.26 |
-| Ridge fuel break | 49.68 | 34.7 | 3.12 | 15818.1 | 29679.8 | 0.16 |
-| Prescribed burn belt | 63.9 | 16 | 3.84 | 5796.8 | 30735.3 | 0.21 |
-| Combined (Rx + break) | 46.35 | 39.1 | 3.12 | 2779.3 | 28800.6 | 0.14 |
+| No intervention | 77.22 | 0 | 3.9 | 14040 | 31595.7 | 0.27 |
+| Ridge fuel break | 50.22 | 35 | 3.18 | 15675.7 | 29679.8 | 0.16 |
+| Prescribed burn belt | 63.9 | 17.2 | 3.84 | 5796.8 | 30735.3 | 0.21 |
+| Combined (Rx + break) | 46.35 | 40 | 3.12 | 2779.3 | 28800.6 | 0.14 |
 
 Let us visualise the anisotropic arrival-time contours (minutes since
 ignition) across all four strategies.
@@ -293,8 +294,8 @@ println("Ledger events: ", length(led.events), " (verification = ",
         led.events[1].verification, ")")
 ```
 
-    CoarseningBound: CoarseningBound(:chaparral_30m -> :chaparral_60m, error_bound=2.3664812315214223, metric=:l1, method=:aggregation)
-      mean arrival error = 2.37 min, |Δburned_frac| = 3.16%
+    CoarseningBound: CoarseningBound(:chaparral_30m -> :chaparral_60m, error_bound=2.4026660517260616, metric=:l1, method=:aggregation)
+      mean arrival error = 2.4 min, |Δburned_frac| = 3.28%
     Ledger events: 1 (verification = checked_runtime)
 
 ## Part 3: Post-fire wildlife corridor degradation (`LandscapeConnectivity.jl`)
@@ -338,8 +339,8 @@ md_table(["Scenario", "Effective resistance R_eff", "Resistance increase (%)",
 | Scenario | Effective resistance R_eff | Resistance increase (%) | Mean cell resistance |
 |:---|---:|---:|---:|
 | Pre-fire baseline | 65.6 | 0 | 2.28 |
-| No intervention | 119.51 | 82.2 | 7.33 |
-| Ridge fuel break | 113.09 | 72.4 | 5.66 |
+| No intervention | 120.62 | 83.9 | 7.49 |
+| Ridge fuel break | 113.71 | 73.4 | 5.73 |
 | Prescribed burn belt | 114.11 | 74 | 6.48 |
 | Combined (Rx + break) | 110.04 | 67.7 | 5.27 |
 

@@ -2,16 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Simon Frost" />
   <title>Catchment hydrology (Barnes et al. 2014; Tarboton 1997), post-fire storm runoff, and dendritic river connectivity</title>
   <style>
 
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 
 ul.task-list[class]{list-style: none;}
@@ -374,12 +377,11 @@ into <code>LandscapeConnectivity.RiverNetwork</code> via
 </tbody>
 </table>
 <p>Now we convert <code>sn</code> live into a
-<code>LandscapeConnectivity.RiverNetwork</code>, place culverts /
-post-fire debris-flow barriers on key mid-basin junctions (reducing
-upstream fish passability to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.25</mn><annotation encoding="application/x-tex">0.25</annotation></semantics></math>
-and downstream passability to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.75</mn><annotation encoding="application/x-tex">0.75</annotation></semantics></math>),
+<code>LandscapeConnectivity.RiverNetwork</code>, place four partial
+culverts / post-fire debris-flow barriers on directed network edges
+<code>1:4</code> (with graded upstream fish passabilities
+<code>0.20, 0.30, 0.40, 0.50</code>, downstream passability
+<code>0.75</code>, and removal costs <code>2.0, 2.5, 3.0, 3.5</code>),
 and quantify the resulting drop in <strong>Cote et al. (2009)</strong>
 Dendritic Connectivity Index
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">I</mi></mrow><mi>d</mi></msub><annotation encoding="application/x-tex">\mathrm{DCI}_d</annotation></semantics></math>,

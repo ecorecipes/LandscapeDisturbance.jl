@@ -113,7 +113,7 @@ at `(26, 8)` over a 45-minute burning period:
    installed along the central ridge (`cols 25:26`, `rows 5:46`).
 3. **Landscape prescribed burn**: proactive fuel reduction (`load_multiplier = 0.35`,
    scaling both load and bed depth proportionally to preserve packing ratio $\beta$) across
-   the western-to-central chaparral belt (`cols 12:28`).
+   the western-to-central chaparral belt ahead of the ridge break (`cols 13:24`, `rows 4:47`).
 4. **Combined strategy**: prescribed burn ahead of the strategic ridge fuel break.
 
 ```{julia}
