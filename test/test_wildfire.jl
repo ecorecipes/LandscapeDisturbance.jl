@@ -42,6 +42,20 @@
         @test r1.flame_length ≈ 0.0775 * (r1.byram_intensity^0.46)
         @test occursin("RothermelResult", sprint(show, MIME("text/plain"), r1))
 
+        # Anderson (1982) FM5 (brush): 1.0 / 0.5 / 0 / 0 / 2.0 short tons/acre
+        # -> 0.224 / 0.112 / 0 / 0 / 0.448 kg/m^2 (LandscapeDisturbance-001)
+        a5 = anderson_fuel_model(5)
+        t_ac_to_kg_m2 = 0.22417023
+        @test isapprox(a5.load_1h, 1.0 * t_ac_to_kg_m2; atol = 5.0e-4)
+        @test isapprox(a5.load_10h, 0.5 * t_ac_to_kg_m2; atol = 5.0e-4)
+        @test a5.load_100h == 0.0
+        @test a5.load_live_herb == 0.0
+        @test isapprox(a5.load_live_woody, 2.0 * t_ac_to_kg_m2; atol = 5.0e-4)
+        r5_flat = rothermel_spread(a5, 0.06, 1.0, 2.0, 0.0)
+        r5_slope = rothermel_spread(a5, 0.06, 1.0, 4.0, 10.0)
+        @test isapprox(r5_flat.ros, 6.6076; atol = 0.02)
+        @test isapprox(r5_slope.ros, 17.1472; atol = 0.05)
+
         # Chaparral (A4) has vastly higher fireline intensity than closed timber litter (A8)
         r4 = rothermel_spread(a4, (0.06, 0.07, 0.08), (1.0, 1.0), 4.0, 10.0)
         r8 = rothermel_spread(a8, 0.06, 1.0, 4.0, 10.0)
