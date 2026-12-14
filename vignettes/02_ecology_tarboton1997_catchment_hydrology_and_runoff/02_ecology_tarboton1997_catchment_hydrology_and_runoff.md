@@ -185,10 +185,11 @@ md_table(["Strahler order", "Number of reaches", "Total reach length (km)"], row
 | 3              |                 2 |                    0.42 |
 
 Now we convert `sn` live into a `LandscapeConnectivity.RiverNetwork`,
-place culverts / post-fire debris-flow barriers on key mid-basin
-junctions (reducing upstream fish passability to $0.25$ and downstream
-passability to $0.75$), and quantify the resulting drop in **Cote et
-al. (2009)** Dendritic Connectivity Index ($\mathrm{DCI}_d$,
+place four partial culverts / post-fire debris-flow barriers on directed
+network edges `1:4` (with graded upstream fish passabilities
+`0.20, 0.30, 0.40, 0.50`, downstream passability `0.75`, and removal
+costs `2.0, 2.5, 3.0, 3.5`), and quantify the resulting drop in **Cote
+et al. (2009)** Dendritic Connectivity Index ($\mathrm{DCI}_d$,
 $\mathrm{DCI}_p$) alongside exact budget-constrained barrier removal
 prioritisation.
 

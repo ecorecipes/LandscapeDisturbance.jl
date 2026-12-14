@@ -299,14 +299,15 @@ across the $400$ planning units:
 
 We construct four combined 2040 persistence scenarios via
 `disturbance_risk_scenarios` (attaching them to `ConservationProblem`
-via `ConservationPlanning.with_scenarios`):
+via `ConservationPlanning.with_scenarios` with fixed scenario weights
+`[0.30, 0.25, 0.25, 0.20]`):
 
-1.  `ag_expansion_lucc`: 2040 CLUE-S Agricultural Expansion map (habitat
+1.  `ag_expansion`: 2040 CLUE-S Agricultural Expansion map (habitat
     classes `{1, 2}`).
-2.  `reforestation_lucc`: 2040 CLUE-S Reforestation map (habitat classes
+2.  `reforestation`: 2040 CLUE-S Reforestation map (habitat classes
     `{1, 2}`).
 3.  `upland_wildfire`: severe anisotropic MTT wildfire igniting in the
-    northwest uplands (weighted by the Weibull 30-year burn hazard!).
+    northwest uplands.
 4.  `compound_ag_fire`: simultaneous Agricultural Expansion plus upland
     wildfire.
 
@@ -314,7 +315,8 @@ We solve two exact MILPs via `HiGHS.Optimizer` under a fixed
 conservation budget of $B = 90$ cost units: (a) a **Naive baseline**
 plan ignoring future disturbance (`MinShortfallObjective`), and (b) a
 **Disturbance-robust** plan minimising worst-case shortfall across all
-four future scenarios (`RobustMinShortfallObjective`).
+four future scenarios (`RobustMinShortfallObjective`, which protects
+against the worst-case scenario regardless of the scenario weights).
 
 ``` julia
 # Baseline biodiversity representation across the 400 planning units
@@ -373,11 +375,15 @@ function scenario_shortfall(R_mat, x, targets)
 end
 
 rows_cp = Any[]
+sf_naive_map = Dict{Symbol, Float64}()
+sf_robust_map = Dict{Symbol, Float64}()
 for (s, nm) in enumerate(prob_scen.scenario_names)
     Rs = prob_scen.scenarios[s]
     sf_n = scenario_shortfall(Rs, sol_naive.selected, t_abs)
     sf_r = scenario_shortfall(Rs, sol_robust.selected, t_abs)
-    red_str = sf_n < 1e-6 ? "-" : round(100 * (sf_n - sf_r) / sf_n; digits=1)
+    sf_naive_map[nm] = sf_n
+    sf_robust_map[nm] = sf_r
+    red_str = sf_n < 1e-3 ? "-" : round(100 * (sf_n - sf_r) / sf_n; digits=1)
     push!(rows_cp, [nm, round(sf_n; digits=3), round(sf_r; digits=3), red_str])
 end
 max_n = maximum(scenario_shortfall(Rs, sol_naive.selected, t_abs)
@@ -389,16 +395,16 @@ push!(rows_cp, ["Worst-case across scenarios", round(max_n; digits=3),
                 round(100 * (max_n - max_r) / max(max_n, 1e-9); digits=1)])
 
 md_table(["2040 Disturbance scenario", "Naive plan shortfall",
-          "Robust plan shortfall", "Shortfall reduction (%)"], rows_cp; digits=2)
+          "Robust plan shortfall", "Shortfall reduction (%)"], rows_cp; digits=3)
 ```
 
 | 2040 Disturbance scenario | Naive plan shortfall | Robust plan shortfall | Shortfall reduction (%) |
 |:---|---:|---:|---:|
-| `ag_expansion` | 0.88 | 0 | 100 |
-| `reforestation` | 0 | 0 | 100 |
-| `upland_wildfire` | 0.02 | 0 | 100 |
-| `compound_ag_fire` | 0.93 | 0 | 100 |
-| Worst-case across scenarios | 0.93 | 0 | 100 |
+| `ag_expansion` | 0.885 | 0 | 100 |
+| `reforestation` | 0.001 | 0 | 100 |
+| `upland_wildfire` | 0.019 | 0 | 100 |
+| `compound_ag_fire` | 0.928 | 0 | 100 |
+| Worst-case across scenarios | 0.928 | 0 | 100 |
 
 ``` julia
 sel_n = reshape(sol_naive.selected, ny, nx)
@@ -408,7 +414,7 @@ p_rn = heatmap(sel_n; yflip=true, aspect_ratio=:equal, c=:Greens, clims=(0, 1),
                title="Naive reserve (cost=$(round(sol_naive.cost; digits=1)))",
                xlabel="East", ylabel="South", colorbar=false)
 p_rr = heatmap(sel_r; yflip=true, aspect_ratio=:equal, c=:Greens, clims=(0, 1),
-               title="Disturbance-robust reserve (cost=$(round(sol_robust.cost; digits=1)))",
+               title="Robust reserve (cost=$(round(sol_robust.cost; digits=1)))",
                xlabel="East", ylabel="South", colorbar=false)
 p_fs = heatmap(fire_upland.burn_severity; yflip=true, aspect_ratio=:equal, c=:inferno,
                clims=(0, 1), title="Upland wildfire burn severity",
@@ -419,13 +425,17 @@ png_figure(plt_cp)
 
 ![](03_ecology_verburg2002_clues_lucc_and_conservation_files/figure-commonmark/cell-8-output-1.png)
 
-The naive reserve concentrates acquisition in the cheapest northwestern
-forest blocks — precisely where the upland wildfire footprint burns
-hottest — leaving large post-fire representation shortfalls. By
-contrast, the disturbance-robust reserve spreads protected parcels into
-fire-sheltered and reforestation-resilient units, cutting worst-case
-biodiversity shortfall dramatically at the exact same conservation
-budget.
+The naive reserve concentrates acquisition in low-cost central forest
+and shrubland blocks that are cleared under the 2040
+agricultural-expansion pathway, leaving large shortfalls under
+`:ag_expansion` (0.885) and `:compound_ag_fire` (0.928). By contrast,
+the localized northwestern `:upland_wildfire` footprint alone induces
+only a small shortfall (0.019), and `:reforestation` incurs negligible
+shortfall (0.001). Shifting acquisitions westward into persistent forest
+blocks away from the agricultural-conversion frontier — while also
+routing around the localized wildfire scar — allows the
+disturbance-robust reserve to cut worst-case biodiversity shortfall from
+0.928 to 0 at the exact same conservation budget ($B = 90$).
 
 ## Summary
 

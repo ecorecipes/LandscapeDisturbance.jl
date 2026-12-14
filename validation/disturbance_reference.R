@@ -5,8 +5,8 @@
 # and jsonlite 2.0.0; zero GPL R source code is copied into the Julia package.
 # Writes provenance-stamped JSON to test/fixtures/validation/r_disturbance_reference.json.
 
-local_lib <- "/Users/lshsf3/Library/R/arm64/4.6/library"
-if (dir.exists(local_lib)) {
+local_lib <- Sys.getenv("R_LOCAL_LIB", "")
+if (nzchar(local_lib) && dir.exists(local_lib)) {
   .libPaths(c(local_lib, .libPaths()))
 }
 
